@@ -1,17 +1,16 @@
 # Ouroboros 衔尾蛇
 
-![star](https://gitcode.com/TJCU/ouroboros.git/star/badge.svg)
 ![Python Version](https://img.shields.io/badge/python-3.9%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Version](https://img.shields.io/badge/version-0.1.0-orange)
 
 <p align="center">
-  <img src="logo.png" alt="Ouroboros Logo" width="200"/>
+  <img src="logo.png" alt="Ouroboros Logo" width="400"/>
 </p>
 
 ---
 
-[简体中文](README_zh.md) | [English](README_en.md)
+[简体中文](README_zh.md) | [English](README.md)
 
 ---
 
