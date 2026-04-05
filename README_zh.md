@@ -5,7 +5,7 @@
 ![Version](https://img.shields.io/badge/version-0.1.0-orange)
 
 <p align="center">
-  <img src="logo.png" alt="Ouroboros Logo" width="400"/>
+  <img src="logo.png" alt="Ouroboros Logo" width="600"/>
 </p>
 
 ---
