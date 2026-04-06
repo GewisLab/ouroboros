@@ -142,7 +142,10 @@ class PipelineExecutor:
             raise PipelineError(f"加载数据失败: {e}", step="load")
 
     def _filter_data(self, params: Dict[str, Any]) -> None:
-        """过滤数据"""
+        """过滤数据 - 使用 Filter Combination Pattern
+
+        单次遍历应用所有过滤条件，避免 O(n*k) 重复遍历问题。
+        """
         if self._current_dataset is None:
             raise PipelineError("没有已加载的数据，请先执行 load 步骤", step="filter")
 
@@ -156,69 +159,65 @@ class PipelineExecutor:
 
         original_count = len(self._current_dataset)
 
+        filters = []
+
         if categories:
-            category_ids = []
+            category_ids = set()
             for cat_name in categories:
                 cat = self._current_dataset.schema.get_category_by_name(cat_name)
                 if cat:
-                    category_ids.append(cat.id)
+                    category_ids.add(cat.id)
+
             if category_ids:
-                self._current_dataset = self._current_dataset.filter(
-                    category_ids=category_ids
-                )
+                filters.append(lambda ann: ann.category_id in category_ids)
 
         if labels:
-            filtered_annotations = []
-            for ann in self._current_dataset.schema.annotations:
-                cat = self._current_dataset.schema.get_category_by_id(ann.category_id)
-                if cat and cat.name in labels:
-                    filtered_annotations.append(ann)
-
-            img_ids = set(ann.image_id for ann in filtered_annotations)
-            filtered_images = [
-                img for img in self._current_dataset.schema.images
-                if img.id in img_ids
-            ]
-            cat_ids = set(ann.category_id for ann in filtered_annotations)
-            filtered_categories = [
-                cat for cat in self._current_dataset.schema.categories
-                if cat.id in cat_ids
-            ]
-
-            from ouroboros.schema.dataset import UniversalDatasetSchema
-            new_schema = UniversalDatasetSchema(
-                metadata=self._current_dataset.schema.metadata,
-                images=filtered_images,
-                annotations=filtered_annotations,
-                categories=filtered_categories,
-            )
-            self._current_dataset = UniversalDataset(
-                schema=new_schema,
-                data_path=self._current_dataset.data_path,
-            )
+            label_set = set(labels)
+            filters.append(lambda ann: (
+                self._current_dataset.schema.get_category_by_id(ann.category_id) is not None and
+                self._current_dataset.schema.get_category_by_id(ann.category_id).name in label_set
+            ))
 
         if min_area is not None:
-            filtered_annotations = [
-                ann for ann in self._current_dataset.schema.annotations
-                if ann.area is None or ann.area >= min_area
-            ]
-            img_ids = set(ann.image_id for ann in filtered_annotations)
-            filtered_images = [
-                img for img in self._current_dataset.schema.images
-                if img.id in img_ids
-            ]
+            filters.append(lambda ann: ann.area is None or ann.area >= min_area)
 
-            from ouroboros.schema.dataset import UniversalDatasetSchema
-            new_schema = UniversalDatasetSchema(
-                metadata=self._current_dataset.schema.metadata,
-                images=filtered_images,
-                annotations=filtered_annotations,
-                categories=self._current_dataset.schema.categories,
-            )
-            self._current_dataset = UniversalDataset(
-                schema=new_schema,
-                data_path=self._current_dataset.data_path,
-            )
+        if max_area is not None:
+            filters.append(lambda ann: ann.area is None or ann.area <= max_area)
+
+        if not filters:
+            logger.info("没有定义过滤器，跳过")
+            return
+
+        def passes_all_filters(ann) -> bool:
+            return all(f(ann) for f in filters)
+
+        filtered_annotations = [
+            ann for ann in self._current_dataset.schema.annotations
+            if passes_all_filters(ann)
+        ]
+
+        img_ids = set(ann.image_id for ann in filtered_annotations)
+        filtered_images = [
+            img for img in self._current_dataset.schema.images
+            if img.id in img_ids
+        ]
+        cat_ids = set(ann.category_id for ann in filtered_annotations)
+        filtered_categories = [
+            cat for cat in self._current_dataset.schema.categories
+            if cat.id in cat_ids
+        ]
+
+        from ouroboros.schema.dataset import UniversalDatasetSchema
+        new_schema = UniversalDatasetSchema(
+            metadata=self._current_dataset.schema.metadata,
+            images=filtered_images,
+            annotations=filtered_annotations,
+            categories=filtered_categories,
+        )
+        self._current_dataset = UniversalDataset(
+            schema=new_schema,
+            data_path=self._current_dataset.data_path,
+        )
 
         filtered_count = original_count - len(self._current_dataset)
         logger.info(f"过滤完成: 过滤了 {filtered_count} 条标注")

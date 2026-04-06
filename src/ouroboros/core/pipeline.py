@@ -10,6 +10,7 @@ from enum import Enum
 
 from ouroboros.core.parallel import (
     parallel_map,
+    chunk_map,
     process_map,
     get_default_workers,
     BatchProcessor,
@@ -472,7 +473,10 @@ class Pipeline:
         transforms: List[Callable],
         reader,
     ) -> None:
-        """Execute pipeline in parallel.
+        """Execute pipeline in parallel using chunk-based processing.
+
+        使用 chunk_map 进行批量并行处理，减少 IPC 开销。
+        与逐条 parallel_map 相比，chunk_map 能显著提高并行效率。
 
         Args:
             writer_instance: the writer to write to
@@ -480,47 +484,27 @@ class Pipeline:
             transforms: list of transform functions
             reader: the reader to read from
         """
-        def process_record(record):
-            if not self._apply_filters(record, filters):
-                return None
-            return self._apply_transforms(record, transforms)
+        def process_chunk(chunk: List[Dict]) -> List[Optional[Dict]]:
+            results = []
+            for record in chunk:
+                if not self._apply_filters(record, filters):
+                    results.append(None)
+                else:
+                    processed = self._apply_transforms(record, transforms)
+                    results.append(processed)
+            return results
 
         with writer_instance:
-            batch = []
-            for record in reader.read_stream():
-                self._stats['processed'] += 1
-                batch.append(record)
-
-                if len(batch) >= self._batch_size:
-                    processed = parallel_map(
-                        process_record,
-                        batch,
-                        num_workers=self._num_workers,
-                        chunk_size=self._chunk_size,
-                        use_threads=self._use_threads,
-                    )
-                    for result in processed:
-                        if result is not None:
-                            try:
-                                writer_instance.write_stream([result])
-                            except Exception:
-                                self._stats['errors'] += 1
-                        else:
-                            self._stats['filtered'] += 1
-                    batch = []
-
-            if batch:
-                processed = parallel_map(
-                    process_record,
-                    batch,
-                    num_workers=self._num_workers,
-                    chunk_size=self._chunk_size,
-                    use_threads=self._use_threads,
-                )
-                for result in processed:
+            for processed_chunk in chunk_map(
+                process_chunk,
+                reader.read_stream(),
+                num_workers=self._num_workers,
+                chunk_size=max(self._chunk_size, 32),
+            ):
+                for result in processed_chunk:
                     if result is not None:
                         try:
-                            writer_instance.write_stream([result])
+                            writer_instance.write_batch([result])
                         except Exception:
                             self._stats['errors'] += 1
                     else:

@@ -5,14 +5,48 @@ Provides multi-process and multi-threaded processing capabilities.
 """
 
 import os
+import threading
+import queue
 import multiprocessing as mp
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor, as_completed
-from typing import Callable, Iterable, Iterator, List, Any, Optional, TypeVar
+from typing import Callable, Iterable, Iterator, List, Any, Optional, TypeVar, Dict, Tuple
 from functools import partial
 
 
 T = TypeVar("T")
 R = TypeVar("R")
+
+
+class ExecutorPool:
+    """进程池复用器 - 避免重复创建销毁进程池的开销"""
+
+    _pools: Dict[Tuple[int, bool], ProcessPoolExecutor] = {}
+    _lock = threading.Lock()
+
+    @classmethod
+    def get_pool(cls, num_workers: int, use_threads: bool = False) -> ProcessPoolExecutor:
+        """获取或创建进程池
+
+        Args:
+            num_workers: worker 数量
+            use_threads: 是否使用线程（不建议，保留兼容性）
+
+        Returns:
+            ProcessPoolExecutor 实例
+        """
+        key = (num_workers, use_threads)
+        with cls._lock:
+            if key not in cls._pools:
+                cls._pools[key] = ProcessPoolExecutor(max_workers=num_workers)
+            return cls._pools[key]
+
+    @classmethod
+    def shutdown_all(cls) -> None:
+        """关闭所有进程池"""
+        with cls._lock:
+            for pool in cls._pools.values():
+                pool.shutdown(wait=False)
+            cls._pools.clear()
 
 
 def get_default_workers() -> int:
@@ -23,6 +57,57 @@ def get_default_workers() -> int:
     """
     cpu_count = os.cpu_count() or 1
     return max(1, cpu_count - 1)
+
+
+def chunk_map(
+    func: Callable[[List[T]], List[R]],
+    iterable: Iterable[T],
+    num_workers: Optional[int] = None,
+    chunk_size: int = 100,
+) -> Iterator[List[R]]:
+    """Chunk 级别的并行处理 - 减少 IPC 次数
+
+    与 parallel_map 的区别：
+    - parallel_map: 每条记录一次 IPC（高开销）
+    - chunk_map: 每个 chunk 一次 IPC（低开销）
+
+    Args:
+        func: 处理一个 chunk 的函数，输入和输出都是 List
+        iterable: 数据迭代器
+        num_workers: worker 数量
+        chunk_size: 每个 chunk 的大小
+
+    Yields:
+        处理后的 chunk 结果列表
+
+    Example:
+        def process_batch(batch):
+            return [transform(x) for x in batch]
+
+        for result_chunk in chunk_map(process_batch, records, chunk_size=100):
+            writer.write_batch(result_chunk)
+    """
+    if num_workers is None:
+        num_workers = get_default_workers()
+
+    if num_workers == 1:
+        for chunk in _chunk_iterable(iterable, chunk_size):
+            yield func(chunk)
+        return
+
+    executor = ExecutorPool.get_pool(num_workers, use_threads=False)
+
+    chunks = list(_chunk_iterable(iterable, chunk_size))
+    if not chunks:
+        return
+
+    futures = []
+    for chunk in chunks:
+        future = executor.submit(func, chunk)
+        futures.append(future)
+
+    for future in futures:
+        yield future.result()
 
 
 def parallel_map(
@@ -38,11 +123,15 @@ def parallel_map(
         func: function to apply to each item
         iterable: items to process
         num_workers: number of worker processes/threads
-        chunk_size: number of items per chunk
-        use_threads: use threads instead of processes
+        chunk_size: number of items per chunk (for ProcessPoolExecutor)
+        use_threads: use threads instead of processes (not recommended, subject to GIL)
 
     Yields:
         results from the function
+
+    Note:
+        For better performance, consider using chunk_map() which processes
+        items in batches to reduce IPC overhead.
     """
     if num_workers is None:
         num_workers = get_default_workers()
@@ -52,17 +141,18 @@ def parallel_map(
             yield func(item)
         return
 
-    executor_class = ThreadPoolExecutor if use_threads else ProcessPoolExecutor
-
-    with executor_class(max_workers=num_workers) as executor:
-        if chunk_size > 1:
-            chunks = _chunk_iterable(iterable, chunk_size)
-            futures = [executor.submit(func, chunk) for chunk in chunks]
-        else:
+    if chunk_size > 1 and not use_threads:
+        executor = ExecutorPool.get_pool(num_workers, use_threads=False)
+        for chunk in _chunk_iterable(iterable, chunk_size):
+            results = executor.submit(lambda c: [func(x) for x in c], chunk)
+            for r in results.result():
+                yield r
+    else:
+        executor_class = ThreadPoolExecutor if use_threads else ProcessPoolExecutor
+        with executor_class(max_workers=num_workers) as executor:
             futures = [executor.submit(func, item) for item in iterable]
-
-        for future in as_completed(futures):
-            yield future.result()
+            for future in as_completed(futures):
+                yield future.result()
 
 
 def _chunk_iterable(iterable: Iterable[T], chunk_size: int) -> Iterator[List[T]]:

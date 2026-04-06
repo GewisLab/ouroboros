@@ -63,6 +63,18 @@ def main():
     default=False,
     help="Use threads instead of processes",
 )
+@click.option(
+    "--progress",
+    is_flag=True,
+    default=False,
+    help="Show progress bar during conversion",
+)
+@click.option(
+    "--checkpoint-dir",
+    type=click.Path(),
+    default=None,
+    help="Enable checkpointing with specified directory",
+)
 def convert(
     input_path: str,
     output_path: str,
@@ -73,6 +85,8 @@ def convert(
     labels: tuple,
     workers: int,
     threads: bool,
+    progress: bool,
+    checkpoint_dir: str,
 ):
     """Convert annotation formats.
 
@@ -89,6 +103,13 @@ def convert(
         ouroboros convert ./dataset ./output --dst yolo --labels cat dog
     """
     from ouroboros.engine import OuroborosEngine
+    from ouroboros.core.scheduler import (
+        AdaptiveScheduler,
+        estimate_dataset_size,
+        estimate_complexity,
+        detect_io_bound,
+        DatasetInfo,
+    )
 
     input_p = Path(input_path)
     output_p = Path(output_path)
@@ -103,8 +124,17 @@ def convert(
             filters["labels"] = list(labels)
 
         if workers == 0:
-            import os
-            workers = max(1, (os.cpu_count() or 2) - 1)
+            scheduler = AdaptiveScheduler()
+            size_mb = estimate_dataset_size(input_p)
+            complexity = estimate_complexity(input_p)
+            is_io_bound = detect_io_bound(input_p)
+
+            dataset_info = DatasetInfo(
+                size_mb=size_mb,
+                estimated_complexity=complexity,
+                is_io_bound=is_io_bound,
+            )
+            workers = scheduler.calculate_optimal_workers(dataset_info)
 
         click.echo(f"Converting {input_path} -> {output_path}")
         click.echo(f"Format: {src_format or 'auto'} -> {dst_format}")
@@ -112,6 +142,10 @@ def convert(
             click.echo(f"Parallel workers: {workers} ({'threads' if threads else 'processes'})")
         if filters:
             click.echo(f"Filters: {filters}")
+
+        if progress:
+            click.echo(f"Progress: enabled")
+            click.echo(f"Checkpoint: {'enabled (' + checkpoint_dir + ')' if checkpoint_dir else 'disabled'}")
 
         result = engine.convert(
             input_path=input_p,
@@ -122,6 +156,8 @@ def convert(
             filters=list(filters.values()) if filters else None,
             num_workers=workers,
             use_threads=threads,
+            progress_callback=_ProgressCallback(progress) if progress else None,
+            checkpoint_dir=checkpoint_dir,
         )
 
         click.echo(f"Converted {result.get('converted', 0)} samples")
@@ -129,11 +165,52 @@ def convert(
             click.echo(f"Errors: {result['errors']}")
         if result.get('skipped', 0) > 0:
             click.echo(f"Skipped: {result['skipped']}")
+        if result.get('warnings', 0) > 0:
+            click.echo(f"Warnings: {result['warnings']}")
         click.echo(f"Output saved to {output_p}")
 
     except Exception as e:
         click.echo(f"Error: {e}", err=True)
         sys.exit(1)
+
+
+class _ProgressCallback:
+    """Internal progress callback for CLI progress bar."""
+
+    def __init__(self, enabled: bool = True):
+        self.enabled = enabled
+        self._pbar = None
+        self._start_time = None
+
+    def __call__(self, stats: dict) -> None:
+        """Called by engine to report progress."""
+        if not self.enabled:
+            return
+
+        total = stats.get('total', 0)
+        processed = stats.get('processed', 0)
+        errors = stats.get('errors', 0)
+        rate = stats.get('rate', 0.0)
+
+        if self._pbar is None:
+            try:
+                from tqdm import tqdm
+                self._pbar = tqdm(total=total, desc="Converting", unit="rec")
+                self._start_time = stats.get('start_time')
+            except ImportError:
+                self.enabled = False
+                return
+
+        self._pbar.n = processed
+        self._pbar.set_postfix({
+            'errors': errors,
+            'rate': f'{rate:.1f} rec/s'
+        })
+        self._pbar.refresh()
+
+        if processed >= total:
+            self._pbar.close()
+            self._pbar = None
 
 
 @main.command()
@@ -792,3 +869,99 @@ def run(
 
 if __name__ == "__main__":
     main()
+
+
+@main.command(name="convert-config")
+@click.argument("config_path", type=click.Path(exists=True))
+@click.option(
+    "--dry-run",
+    is_flag=True,
+    default=False,
+    help="只验证配置，不实际执行",
+)
+def convert_config(
+    config_path: str,
+    dry_run: bool,
+):
+    """使用声明式配置文件执行转换。
+
+    通过 YAML 配置文件定义转换参数，支持：
+    - 配置组合与继承
+    - 环境变量替换
+    - 配置验证
+
+    Examples:
+
+        ouroboros convert-config ./configs/conversion.yaml
+
+        ouroboros convert-config ./my_config.yaml --dry-run
+    """
+    from ouroboros.core.config import load_config, OuroborosConfig
+
+    config_p = Path(config_path)
+
+    try:
+        click.echo(f"加载配置文件: {config_path}")
+        config = load_config(config_p)
+
+        click.echo(f"任务名称: {config.name}")
+        if config.description:
+            click.echo(f"描述: {config.description}")
+
+        errors = config.validate()
+        if errors:
+            click.echo("配置验证失败:", err=True)
+            for err in errors:
+                click.echo(f"  - {err}", err=True)
+            sys.exit(1)
+
+        if dry_run:
+            click.echo("")
+            click.echo("=== 配置预览 (Dry Run) ===")
+            click.echo(f"输入路径: {config.conversion.input_path}")
+            click.echo(f"输出路径: {config.conversion.output_path}")
+            click.echo(f"格式: {config.conversion.src_format} -> {config.conversion.dst_format}")
+            click.echo(f"Workers: {config.processing.workers}")
+            click.echo(f"Batch Size: {config.processing.batch_size}")
+            click.echo(f"验证: {config.processing.validate}")
+            if config.filters.labels:
+                click.echo(f"Labels: {config.filters.labels}")
+            if config.filters.min_area is not None:
+                click.echo(f"Min Area: {config.filters.min_area}")
+            click.echo("")
+            click.echo("Dry run 完成，未实际执行")
+            return
+
+        from ouroboros.engine import OuroborosEngine
+
+        engine = OuroborosEngine()
+
+        click.echo("")
+        click.echo(f"转换 {config.conversion.input_path} -> {config.conversion.output_path}")
+        click.echo(f"格式: {config.conversion.src_format or 'auto'} -> {config.conversion.dst_format}")
+        if config.processing.workers > 1:
+            click.echo(f"Parallel workers: {config.processing.workers}")
+
+        result = engine.convert(
+            input_path=Path(config.conversion.input_path),
+            output_path=Path(config.conversion.output_path),
+            src_format=config.conversion.src_format if config.conversion.src_format != "auto" else None,
+            dst_format=config.conversion.dst_format,
+            num_workers=config.processing.workers,
+            filters=[],
+            progress_callback=None,
+            checkpoint_dir=config.processing.checkpoint_dir,
+        )
+
+        click.echo("")
+        click.echo(f"转换完成!")
+        click.echo(f"  处理: {result.get('processed', 0)}")
+        click.echo(f"  错误: {result.get('errors', 0)}")
+        click.echo(f"  跳过: {result.get('skipped', 0)}")
+
+    except FileNotFoundError as e:
+        click.echo(f"Error: {e}", err=True)
+        sys.exit(1)
+    except Exception as e:
+        click.echo(f"Error: {e}", err=True)
+        sys.exit(1)

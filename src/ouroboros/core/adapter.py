@@ -5,6 +5,8 @@ This module provides the abstract base classes for Readers and Writers,
 based on the Adapter pattern with streaming support.
 """
 
+import threading
+import queue
 from abc import ABC, abstractmethod
 from typing import Dict, Any, List, Iterable, Iterator, Optional, Type
 from pathlib import Path
@@ -337,3 +339,101 @@ class AdapterRegistry:
             }
             for fmt in all_formats
         }
+
+
+class ThreadSafeWriter:
+    """线程安全的写封装 - 支持多进程并发写入
+
+    通过写队列 + 后台 flush 线程实现线程安全。
+    解决多进程并发写同一文件时的数据竞争问题。
+
+    Usage:
+        writer = COCOWriter(output_path, categories=...)
+        safe_writer = ThreadSafeWriter(writer, queue_size=1000)
+        safe_writer.start()
+
+        # 并行写入
+        for record in records:
+            safe_writer.write(record)
+
+        safe_writer.close()
+    """
+
+    def __init__(self, writer: WriterBase, queue_size: int = 1000):
+        """初始化线程安全写封装
+
+        Args:
+            writer: 底层的 Writer 实例
+            queue_size: 写队列大小
+        """
+        self.writer = writer
+        self.queue: queue.Queue = queue.Queue(maxsize=queue_size)
+        self._closed = False
+        self._worker_thread: Optional[threading.Thread] = None
+        self._stats = {'written': 0, 'errors': 0}
+
+    def start(self) -> 'ThreadSafeWriter':
+        """启动后台 flush 线程"""
+        self._worker_thread = threading.Thread(target=self._flush_worker, daemon=True)
+        self._worker_thread.start()
+        return self
+
+    def write(self, record: Dict[str, Any]) -> None:
+        """写入单条记录（非阻塞）
+
+        Args:
+            record: 要写入的记录
+        """
+        if self._closed:
+            raise RuntimeError("Cannot write to closed writer")
+        self.queue.put(record)
+
+    def write_batch(self, batch: List[Dict[str, Any]]) -> None:
+        """写入一批记录（非阻塞）
+
+        Args:
+            batch: 要写入的记录列表
+        """
+        for record in batch:
+            self.write(record)
+
+    def _flush_worker(self) -> None:
+        """后台 flush 线程 - 从队列取出数据并写入"""
+        pending = []
+
+        while not self._closed or not self.queue.empty():
+            try:
+                record = self.queue.get(timeout=0.1)
+                pending.append(record)
+
+                if len(pending) >= self.writer.batch_size:
+                    self._write_pending(pending)
+                    pending = []
+
+            except queue.Empty:
+                if pending:
+                    self._write_pending(pending)
+                    pending = []
+
+        if pending:
+            self._write_pending(pending)
+
+        self.writer.close()
+
+    def _write_pending(self, pending: List[Dict[str, Any]]) -> None:
+        """写入待处理的数据"""
+        try:
+            self.writer.write_batch(pending)
+            self._stats['written'] += len(pending)
+        except Exception:
+            self._stats['errors'] += len(pending)
+
+    def close(self) -> None:
+        """关闭写封装"""
+        self._closed = True
+        if self._worker_thread:
+            self._worker_thread.join(timeout=5.0)
+
+    def get_stats(self) -> Dict[str, int]:
+        """获取写统计"""
+        return self._stats.copy()
