@@ -698,5 +698,97 @@ def info():
     click.echo(f"  - Folder Formats: 3 (webdataset, imagefolder, audiofolder)")
 
 
+@main.command()
+@click.argument("config_path", type=click.Path(exists=True))
+@click.option(
+    "--dry-run",
+    is_flag=True,
+    default=False,
+    help="只验证配置，不实际执行",
+)
+@click.option(
+    "--workers",
+    "-w",
+    type=int,
+    default=1,
+    help="并行工作进程数 (default: 1)",
+)
+@click.option(
+    "--threads",
+    is_flag=True,
+    default=False,
+    help="使用线程而非进程",
+)
+def run(
+    config_path: str,
+    dry_run: bool,
+    workers: int,
+    threads: bool,
+):
+    """执行声明式管道配置。
+
+    通过 YAML 配置文件定义数据处理流程。
+
+    Examples:
+
+        ouroboros run ./pipeline.yaml
+
+        ouroboros run ./pipeline.yaml --dry-run
+
+        ouroboros run ./pipeline.yaml --workers 4
+    """
+    from ouroboros.core.pipeline_config import load_pipeline_config
+    from ouroboros.core.pipeline_executor import PipelineExecutor
+
+    config_p = Path(config_path)
+
+    try:
+        click.echo(f"加载管道配置: {config_path}")
+        config = load_pipeline_config(config_p)
+
+        click.echo(f"管道名称: {config.name}")
+        if config.description:
+            click.echo(f"描述: {config.description}")
+        click.echo(f"步骤数量: {len(config.steps)}")
+
+        if dry_run:
+            executor = PipelineExecutor(config)
+            plan = executor.dry_run()
+            click.echo("")
+            click.echo("=== 执行计划 (Dry Run) ===")
+            for i, step in enumerate(plan.get("steps", [])):
+                click.echo(f"  {i + 1}. [{step['action']}] {step['name']}")
+                for key, value in step.get("params", {}).items():
+                    click.echo(f"       {key}: {value}")
+            click.echo("")
+            click.echo("Dry run 完成，未实际执行")
+            return
+
+        executor = PipelineExecutor(
+            config=config,
+            num_workers=workers,
+            use_threads=threads,
+        )
+
+        click.echo("")
+        result = executor.execute()
+
+        click.echo("")
+        click.echo("=== 执行结果 ===")
+        click.echo(f"状态: {result['status']}")
+        click.echo(f"管道: {result['name']}")
+        click.echo(f"步骤数: {result['num_steps']}")
+        for step_result in result.get("steps", []):
+            status_icon = "✓" if step_result["status"] == "success" else "✗"
+            click.echo(f"  {status_icon} [{step_result['action']}] {step_result['step']}: {step_result['status']}")
+
+        click.echo("")
+        click.echo("管道执行完成!")
+
+    except Exception as e:
+        click.echo(f"Error: {e}", err=True)
+        sys.exit(1)
+
+
 if __name__ == "__main__":
     main()

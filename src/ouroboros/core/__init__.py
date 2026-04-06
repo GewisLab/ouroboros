@@ -9,7 +9,42 @@ This module provides the core infrastructure for Ouroboros:
 - annotation: Internal annotation data structures
 - pipeline: Streaming data processing pipeline
 - transforms: Coordinate and data transformation functions
+
+P0 Refactoring Components:
+- base: BaseConverter ABC for format converters
+- exceptions: Unified exception hierarchy
+- universal: UniversalDataset intermediate representation
+- stream: StreamManager for streaming processing
 """
+
+from ouroboros.core.exceptions import (
+    OuroborosError,
+    DependencyError,
+    FormatError,
+    ValidationError,
+    SchemaError,
+    PluginError,
+    PipelineError,
+    ConversionError,
+    StreamError,
+    RegistryError,
+)
+
+from ouroboros.core.base import (
+    BaseConverter,
+    UniversalDataset,
+)
+
+from ouroboros.core.universal import (
+    UniversalDataset,
+    create_empty_dataset,
+)
+
+from ouroboros.core.stream import (
+    StreamManager,
+    Pipeline,
+    create_pipeline,
+)
 
 from ouroboros.core.labels import (
     LabelType,
@@ -39,8 +74,27 @@ from ouroboros.core.registry import (
     FormatInfo,
     ExporterRegistry,
     ImporterRegistry,
+    ConverterRegistry,
     exporter,
     importer,
+    converter,
+    converter_registry,
+)
+
+from ouroboros.core.pipeline_config import (
+    PipelineConfig,
+    PipelineStep,
+    LoadStepParams,
+    FilterStepParams,
+    TransformStepParams,
+    SaveStepParams,
+    load_pipeline_config,
+    create_pipeline_config,
+)
+
+from ouroboros.core.pipeline_executor import (
+    PipelineExecutor,
+    execute_pipeline,
 )
 
 from ouroboros.core.adapter import (
@@ -111,6 +165,22 @@ from ouroboros.core.transforms import (
 )
 
 __all__ = [
+    # P0 Refactoring - Core
+    'OuroborosError',
+    'DependencyError',
+    'FormatError',
+    'ValidationError',
+    'SchemaError',
+    'PluginError',
+    'PipelineError',
+    'ConversionError',
+    'StreamError',
+    'RegistryError',
+    'BaseConverter',
+    'UniversalDataset',
+    'create_empty_dataset',
+    'StreamManager',
+    'create_pipeline',
     # Labels
     'LabelType',
     'Modality',
@@ -137,8 +207,22 @@ __all__ = [
     'FormatInfo',
     'ExporterRegistry',
     'ImporterRegistry',
+    'ConverterRegistry',
     'exporter',
     'importer',
+    'converter',
+    'converter_registry',
+    # P2 Pipeline
+    'PipelineConfig',
+    'PipelineStep',
+    'LoadStepParams',
+    'FilterStepParams',
+    'TransformStepParams',
+    'SaveStepParams',
+    'load_pipeline_config',
+    'create_pipeline_config',
+    'PipelineExecutor',
+    'execute_pipeline',
     # Adapters
     'StreamMode',
     'Sample',

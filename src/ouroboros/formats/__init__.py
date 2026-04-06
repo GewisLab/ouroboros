@@ -30,6 +30,7 @@ Database:
 """
 
 from ouroboros.formats.coco import COCOReader, COCOWriter, COCODetectionWriter
+from ouroboros.formats.coco_converter import CocoConverter
 from ouroboros.formats.yolo import YOLOReader, YOLOWriter, YOLOClassificationWriter
 from ouroboros.formats.cvat import CVATReader, CVATWriter
 from ouroboros.formats.voc import VOCReader, VOCWriter, VOC2COCOConverter
@@ -56,6 +57,7 @@ __all__ = [
     'COCOReader',
     'COCOWriter',
     'COCODetectionWriter',
+    'CocoConverter',
     # YOLO format
     'YOLOReader',
     'YOLOWriter',

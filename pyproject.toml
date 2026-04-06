@@ -54,6 +54,9 @@ all = [
 [project.scripts]
 ouroboros = "ouroboros.cli:main"
 
+[project.entry-points."ouroboros.converters"]
+coco = "ouroboros.formats.coco_converter:CocoConverter"
+
 [project.urls]
 Homepage = "https://gitcode.com/TJCU/ouroboros"
 Repository = "https://gitcode.com/TJCU/ouroboros.git"
