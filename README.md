@@ -1,208 +1,106 @@
-# Ouroboros 衔尾蛇
-
-![Python Version](https://img.shields.io/badge/python-3.9%2B-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
-![Version](https://img.shields.io/badge/version-0.1.0-orange)
+# Ouroboros
 
 <p align="center">
   <img src="logo.png" alt="Ouroboros Logo" width="600"/>
 </p>
 
----
-
 [简体中文](README_zh.md) | [English](README.md)
 
----
+## What It Is
 
-## Ouroboros: Swallow the Old, Breathe the New
+Ouroboros is no longer a CLI-first codebase.
+It is a skill-first reference repository for agentic data understanding, data preprocessing, data quality judgment, data normalization, and dataset format conversion.
 
-**Ouroboros** (衔尾蛇) — An ancient symbol of the serpent eating its own tail, representing the eternal cycle of renewal. In the world of data, format conversion is exactly this: what ends becomes the beginning again.
+This repository is designed to help an AI agent remember the correct order of reasoning before a research idea is evaluated:
 
-A **minimal yet powerful** command-line tool that enables seamless data flow between arbitrary formats — CSV, JSON, Parquet, Excel, HDF5... Input is output, endlessly cycling, perpetually renewed.
+1. inspect the dataset first
+2. estimate whether the data is sufficient
+3. identify sparsity, imbalance, noise, and hidden risks
+4. decide whether cleaning or normalization is needed
+5. convert formats only after structural constraints are clear
 
----
+The goal is simple:
+good ideas should not be judged before the data is understood.
 
-## ✨ Features
+## Why This Exists
 
-| Category | Formats |
-|----------|---------|
-| **Computer Vision** | COCO, YOLO, VOC, CVAT, ImageFolder, XML |
-| **NLP / LLM / SFT** | Alpaca, ShareGPT, Parquet, WebDataset, IOB/BIO |
-| **Data Interchange** | CSV, Text, JSON, JSONL, NumPy, HDF5, TFRecord |
-| **Database** | SQLite, MySQL, PostgreSQL |
+In an automated research pipeline, starting with ideas before inspecting data often leads to false optimism.
+Some datasets look promising but are too sparse, too small, too noisy, too imbalanced, or structurally mismatched for the intended task.
 
-- 🔄 **Bidirectional Conversion** — Convert between any supported formats
-- 🚀 **Streaming Processing** — Handle large datasets without memory overflow
-- ⚡ **Parallel Acceleration** — Multi-process/thread processing support
-- 🛠️ **CLI + Python API** — Use via command line or Python code
-- 🔌 **Extensible** — Add custom format adapters via plugins
+Ouroboros exists to make dataset-first judgment a stable behavior for agents.
 
----
+## Repository Focus
 
-## 📦 Installation
+This repository focuses on general machine learning data preparation, including:
 
-```bash
-# From PyPI (coming soon)
-pip install ouroboros-data
+- image detection and segmentation datasets
+- VQA and multimodal datasets
+- text datasets
+- numeric and tabular datasets
+- generic training-ready data structures
 
-# From source
-pip install -e .
-```
+This repository does **not** target biology, medicine, or life sciences.
 
----
+## Core Principles
 
-## 🚀 Quick Start
+- evidence first
+- schema before action
+- data before idea
+- anomaly is not automatically an error
+- destructive cleaning must be explicit
+- format conversion requires target-contract checks
 
-### CLI Usage
+## Repository Structure
 
-```bash
-# Convert YOLO to COCO
-ouroboros convert ./yolo_dataset ./coco_output --dst coco
-
-# Convert Alpaca to ShareGPT
-ouroboros convert ./alpaca_data.json ./sharegpt_output --dst sharegpt
-
-# Convert CSV to Parquet
-ouroboros convert ./data.csv ./output.parquet --dst parquet
-
-# Merge multiple datasets
-ouroboros merge ./datasets.yaml ./merged_output --format coco
-
-# Flatten multi-turn to single-turn
-ouroboros flatten ./conversations.jsonl ./single_turn.json --dst alpaca
-
-# Filter with parallel workers
-ouroboros convert ./dataset ./output --dst coco --workers 4 --min-area 100
-
-# Validate data format
-ouroboros validate ./data.json --format alpaca
-```
-
-### Python API
-
-```python
-from ouroboros import formats
-
-# Convert COCO to YOLO
-formats.coco_to_yolo("./coco.json", "./yolo_output")
-
-# Convert Alpaca to ShareGPT
-formats.alpaca_to_sharegpt("./alpaca.json", "./sharegpt.jsonl")
-
-# Use the engine directly
-from ouroboros.engine import OuroborosEngine
-
-engine = OuroborosEngine()
-result = engine.convert(
-    input_path="./dataset",
-    output_path="./output",
-    src_format="csv",
-    dst_format="parquet",
-    num_workers=4,
-)
-```
-
----
-
-## 🗂️ Supported Formats
-
-### Computer Vision
-
-| Format | Reader | Writer | Description |
-|--------|--------|--------|-------------|
-| COCO | ✅ | ✅ | Common Objects in Context |
-| YOLO | ✅ | ✅ | YOLO detection format |
-| VOC | ✅ | ✅ | Pascal VOC XML |
-| CVAT | ✅ | ✅ | CVAT XML annotation |
-| ImageFolder | ✅ | ✅ | Folder structure as labels |
-| XML | ✅ | ✅ | Generic XML format |
-
-### NLP / LLM / SFT
-
-| Format | Reader | Writer | Description |
-|--------|--------|--------|-------------|
-| Alpaca | ✅ | ✅ | Instruction tuning JSON |
-| ShareGPT | ✅ | ✅ | Multi-turn conversation JSONL |
-| Parquet | ✅ | ✅ | HuggingFace columnar format |
-| WebDataset | ✅ | ✅ | TAR-based web dataset |
-| IOB/BIO | ✅ | ✅ | NER sequence labeling |
-
-### Data Interchange
-
-| Format | Reader | Writer | Description |
-|--------|--------|--------|-------------|
-| CSV | ✅ | ✅ | Comma-separated values |
-| Text | ✅ | ✅ | Plain text files |
-| JSON | ✅ | ✅ | JSON format |
-| JSONL | ✅ | ✅ | JSON Lines |
-| NumPy | ✅ | ✅ | NumPy .npy/.npz |
-| HDF5 | ✅ | ✅ | Hierarchical Data Format |
-| TFRecord | ✅ | ✅ | TensorFlow TFRecord |
-
-### Database
-
-| Format | Reader | Writer | Description |
-|--------|--------|--------|-------------|
-| SQL | ✅ | ✅ | SQLite/MySQL/PostgreSQL |
-
----
-
-## 🛠️ CLI Commands
-
-```
-ouroboros convert    # Convert between formats
-ouroboros merge      # Merge multiple datasets
-ouroboros filter    # Filter dataset records
-ouroboros flatten   # Multi-turn ↔ Single-turn
-ouroboros db        # SQL import/export
-ouroboros validate  # Validate data format
-ouroboros formats   # List supported formats
-ouroboros info      # Show version info
-```
-
----
-
-## 📂 Project Structure
-
-```
+```text
 ouroboros/
-├── src/ouroboros/
-│   ├── core/           # Core modules
-│   │   ├── adapter.py  # Reader/Writer base
-│   │   ├── labels.py   # Data models
-│   │   ├── pipeline.py # Stream processing
-│   │   ├── parallel.py # Parallel processing
-│   │   └── registry.py # Format registry
-│   │
-│   └── formats/        # Format adapters
-│       ├── coco.py     # COCO format
-│       ├── yolo.py     # YOLO format
-│       ├── alpaca.py   # Alpaca format
-│       ├── parquet.py  # Parquet format
-│       └── ...         # 20+ more formats
-│
-├── docs/              # Documentation (MkDocs)
-├── README.md          # This file
-└── pyproject.toml    # Package configuration
+├── skills/
+│   ├── ouroboros-system-overview.md
+│   ├── ouroboros-orchestrator.md
+│   ├── ouroboros-data-profiler.md
+│   ├── ouroboros-quality-auditor.md
+│   ├── ouroboros-cleaning-planner.md
+│   ├── ouroboros-format-normalizer.md
+│   ├── ouroboros-conversion-architect.md
+│   └── ouroboros-boundary-guard.md
+├── docs/
+│   ├── skill-suite-design.md
+│   ├── routing-guide.md
+│   ├── dataset-first-principle.md
+│   └── examples.md
+├── contracts/
+│   ├── cv-detection-segmentation.md
+│   ├── vqa-multimodal.md
+│   ├── text-datasets.md
+│   └── numeric-tabular.md
+├── logo.png
+├── README.md
+└── README_zh.md
 ```
 
----
+## Skills
 
-## 🤝 Contributing
+- `ouroboros-system-overview`: short global memory for the entire repository
+- `ouroboros-orchestrator`: routes broad requests to the right specialist skill
+- `ouroboros-data-profiler`: inspects scale, fields, sparsity, and distributions
+- `ouroboros-quality-auditor`: finds invalid records, drift, inconsistency, and quality risk
+- `ouroboros-cleaning-planner`: designs cleaning strategies with explicit loss awareness
+- `ouroboros-format-normalizer`: turns messy or semi-standard structures into canonical ones
+- `ouroboros-conversion-architect`: plans and validates conversions into target formats
+- `ouroboros-boundary-guard`: prevents overclaiming, hidden loss, and unsafe assumptions
 
-Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for details.
+## How To Use This Repository
 
----
+Use this repository as a reference skill pack inside another agent or automated research system.
+It is not tied to Trae, and it is not presented as an installable CLI or Python package.
 
-## 📄 License
+The intended pattern is:
 
-MIT License - see [LICENSE](LICENSE) for details.
+1. load the repository or selected skill documents into your agent context
+2. let the agent classify the task
+3. let the agent inspect the dataset before evaluating the idea
+4. let the agent route to profiling, auditing, cleaning, normalization, or conversion guidance
 
----
+## License
 
-## 🐍 Ouroboros 衔尾蛇
-
-> 吞噬旧格式，吐纳新数据。
-> Swallow the old formats, breathe the new data.
-
-*An END is a BEGINNING — Format is just form.*
+MIT License. See [LICENSE](LICENSE).

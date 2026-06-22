@@ -1,209 +1,106 @@
 # Ouroboros 衔尾蛇
 
-![Python Version](https://img.shields.io/badge/python-3.9%2B-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
-![Version](https://img.shields.io/badge/version-0.1.0-orange)
-
 <p align="center">
   <img src="logo.png" alt="Ouroboros Logo" width="600"/>
 </p>
 
----
-
 [简体中文](README_zh.md) | [English](README.md)
 
----
+## 它现在是什么
 
-## Ouroboros：吞噬旧格式，吐纳新数据
+Ouroboros 不再是一个以 CLI 为中心的代码仓库。
+它现在是一个以 Skill 为中心的参考仓库，用来帮助 agent 更快地完成数据理解、数据预处理、数据质量判断、结构归一化和格式转换。
 
-**Ouroboros**（衔尾蛇）—— 来自古埃及的永恒符号，象征着永无止境的循环与重生。在数据的世界里，格式转换正是如此：终结即是新的开始。
+这个仓库服务的核心场景是：
 
-一个**小而强大**的命令行工具，实现任意格式之间的无缝数据流转——CSV、JSON、Parquet、Excel、HDF5……输入即输出，循环往复，生生不息。
+1. 在评估 idea 之前先看数据
+2. 判断数据量是否足够
+3. 判断是否存在稀疏性、失衡、噪声和隐藏风险
+4. 判断是否需要清洗或结构规整
+5. 只有在目标约束清楚时才做格式转换
 
----
+目标很明确：
+不要在没有看清数据的情况下先对 idea 产生错误乐观。
 
-## ✨ 功能特性
+## 为什么这样重构
 
-| 类别 | 格式 |
-|----------|---------|
-| **计算机视觉** | COCO、YOLO、VOC、CVAT、ImageFolder、XML |
-| **NLP / LLM / SFT** | Alpaca、ShareGPT、Parquet、WebDataset、IOB/BIO |
-| **数据交换** | CSV、Text、JSON、JSONL、NumPy、HDF5、TFRecord |
-| **数据库** | SQLite、MySQL、PostgreSQL |
+在自动科研系统里，如果先看 idea 再看数据，经常会出现一种错觉：
+思路很好，但数据太少、太稀疏、太脏、太失衡，或者结构根本不支撑目标任务，最终效果并不会好。
 
-- 🔄 **双向转换** — 任意支持格式间互转
-- 🚀 **流式处理** — 大数据集处理不爆内存
-- ⚡ **并行加速** — 多进程/多线程处理支持
-- 🛠️ **CLI + Python API** — 命令行或Python代码皆可使用
-- 🔌 **可扩展** — 通过插件添加自定义格式适配器
+Ouroboros 的意义，就是把“先判断数据，再谈 idea”固化为 agent 的默认工作方式。
 
----
+## 仓库关注的数据类型
 
-## 📦 安装
+本仓库主要覆盖通用机器学习数据准备场景，包括：
 
-```bash
-# 从 PyPI 安装（即将上线）
-pip install ouroboros-data
+- 纯图像检测与分割数据集
+- VQA 与多模态数据集
+- 文本数据集
+- 纯数字和表格型数据集
+- 其他通用训练数据结构
 
-# 从源码安装
-pip install -e .
-```
+本仓库**不面向**生物、医学或生命科学领域。
 
----
+## 核心原则
 
-## 🚀 快速开始
+- 证据优先
+- 先建 schema，再执行动作
+- 先看数据，再评估 idea
+- 异常不自动等于错误
+- 有损清洗必须显式说明
+- 格式转换必须先检查目标契约
 
-### CLI 使用
+## 仓库结构
 
-```bash
-# YOLO 转 COCO
-ouroboros convert ./yolo_dataset ./coco_output --dst coco
-
-# Alpaca 转 ShareGPT
-ouroboros convert ./alpaca_data.json ./sharegpt_output --dst sharegpt
-
-# CSV 转 Parquet
-ouroboros convert ./data.csv ./output.parquet --dst parquet
-
-# 合并多个数据集
-ouroboros merge ./datasets.yaml ./merged_output --format coco
-
-# 多轮转单轮
-ouroboros flatten ./conversations.jsonl ./single_turn.json --dst alpaca
-
-# 带并行工作线程过滤
-ouroboros convert ./dataset ./output --dst coco --workers 4 --min-area 100
-
-# 验证数据格式
-ouroboros validate ./data.json --format alpaca
-```
-
-### Python API
-
-```python
-from ouroboros import formats
-
-# COCO 转 YOLO
-formats.coco_to_yolo("./coco.json", "./yolo_output")
-
-# Alpaca 转 ShareGPT
-formats.alpaca_to_sharegpt("./alpaca.json", "./sharegpt.jsonl")
-
-# 直接使用引擎
-from ouroboros.engine import OuroborosEngine
-
-engine = OuroborosEngine()
-result = engine.convert(
-    input_path="./dataset",
-    output_path="./output",
-    src_format="csv",
-    dst_format="parquet",
-    num_workers=4,
-)
-```
-
----
-
-## 🗂️ 支持的格式
-
-### 计算机视觉
-
-| 格式 | 读取 | 写入 | 描述 |
-|--------|--------|--------|-------------|
-| COCO | ✅ | ✅ | Common Objects in Context |
-| YOLO | ✅ | ✅ | YOLO 检测格式 |
-| VOC | ✅ | ✅ | Pascal VOC XML |
-| CVAT | ✅ | ✅ | CVAT XML 标注 |
-| ImageFolder | ✅ | ✅ | 文件夹结构标注 |
-| XML | ✅ | ✅ | 通用 XML 格式 |
-
-### NLP / LLM / SFT
-
-| 格式 | 读取 | 写入 | 描述 |
-|--------|--------|--------|-------------|
-| Alpaca | ✅ | ✅ | 指令微调 JSON |
-| ShareGPT | ✅ | ✅ | 多轮对话 JSONL |
-| Parquet | ✅ | ✅ | HuggingFace 列式格式 |
-| WebDataset | ✅ | ✅ | TAR 格式网络数据集 |
-| IOB/BIO | ✅ | ✅ | NER 序列标注 |
-
-### 数据交换
-
-| 格式 | 读取 | 写入 | 描述 |
-|--------|--------|--------|-------------|
-| CSV | ✅ | ✅ | 逗号分隔值 |
-| Text | ✅ | ✅ | 纯文本文件 |
-| JSON | ✅ | ✅ | JSON 格式 |
-| JSONL | ✅ | ✅ | JSON Lines |
-| NumPy | ✅ | ✅ | NumPy .npy/.npz |
-| HDF5 | ✅ | ✅ | 层级数据格式 |
-| TFRecord | ✅ | ✅ | TensorFlow TFRecord |
-
-### 数据库
-
-| 格式 | 读取 | 写入 | 描述 |
-|--------|--------|--------|-------------|
-| SQL | ✅ | ✅ | SQLite/MySQL/PostgreSQL |
-
----
-
-## 🛠️ CLI 命令
-
-```
-ouroboros convert    # 格式转换
-ouroboros merge      # 合并数据集
-ouroboros filter    # 过滤数据集
-ouroboros flatten   # 多轮 ↔ 单轮
-ouroboros db        # SQL 导入导出
-ouroboros validate  # 验证数据格式
-ouroboros formats   # 列出支持的格式
-ouroboros info      # 显示版本信息
-```
-
----
-
-## 📂 项目结构
-
-```
+```text
 ouroboros/
-├── src/ouroboros/
-│   ├── core/           # 核心模块
-│   │   ├── adapter.py  # 读写器基类
-│   │   ├── labels.py   # 数据模型
-│   │   ├── pipeline.py # 流式处理
-│   │   ├── parallel.py # 并行处理
-│   │   └── registry.py # 格式注册表
-│   │
-│   └── formats/        # 格式适配器
-│       ├── coco.py     # COCO 格式
-│       ├── yolo.py     # YOLO 格式
-│       ├── alpaca.py   # Alpaca 格式
-│       ├── parquet.py  # Parquet 格式
-│       └── ...         # 20+ 更多格式
-│
-├── docs/              # 文档 (MkDocs)
-├── README.md          # 英文文档
-├── README_zh.md       # 中文文档
-└── pyproject.toml    # 包配置
+├── skills/
+│   ├── ouroboros-system-overview.md
+│   ├── ouroboros-orchestrator.md
+│   ├── ouroboros-data-profiler.md
+│   ├── ouroboros-quality-auditor.md
+│   ├── ouroboros-cleaning-planner.md
+│   ├── ouroboros-format-normalizer.md
+│   ├── ouroboros-conversion-architect.md
+│   └── ouroboros-boundary-guard.md
+├── docs/
+│   ├── skill-suite-design.md
+│   ├── routing-guide.md
+│   ├── dataset-first-principle.md
+│   └── examples.md
+├── contracts/
+│   ├── cv-detection-segmentation.md
+│   ├── vqa-multimodal.md
+│   ├── text-datasets.md
+│   └── numeric-tabular.md
+├── logo.png
+├── README.md
+└── README_zh.md
 ```
 
----
+## Skill 组成
 
-## 🤝 贡献
+- `ouroboros-system-overview`：全局总览，帮助 agent 快速记起整个体系
+- `ouroboros-orchestrator`：宽任务路由，不让 agent 一上来就乱做
+- `ouroboros-data-profiler`：看规模、字段、稀疏性、分布和长尾
+- `ouroboros-quality-auditor`：看脏数据、无效记录、漂移和质量风险
+- `ouroboros-cleaning-planner`：先出清洗策略，再决定是否真正修改
+- `ouroboros-format-normalizer`：把半标准或混乱结构规整为规范结构
+- `ouroboros-conversion-architect`：规划并验证目标格式转换
+- `ouroboros-boundary-guard`：防止过度推断、隐藏损失和错误自信
 
-欢迎贡献代码！请参阅 [CONTRIBUTING.md](CONTRIBUTING.md) 了解更多。
+## 使用方式
 
----
+这个仓库是给其他 agent 或自动科研系统加载的参考 Skill 仓库。
+它不依赖 Trae，也不再以 CLI 或 Python 包形式作为主产品呈现。
 
-## 📄 许可证
+推荐使用顺序：
 
-MIT License - 详见 [LICENSE](LICENSE)。
+1. 把整个仓库或选定的 Skill 文档喂给 agent
+2. 让 agent 先识别当前任务类型
+3. 让 agent 先做数据预判断，再评估 idea
+4. 根据任务路由到画像、审计、清洗、规整或转换 Skill
 
----
+## 许可证
 
-## 🐍 Ouroboros 衔尾蛇
-
-> 吞噬旧格式，吐纳新数据。
-> Swallow the old formats, breathe the new data.
-
-*终结即开始 —— 格式只是形式。*
+MIT License，见 [LICENSE](LICENSE)。
