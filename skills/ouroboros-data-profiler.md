@@ -37,16 +37,19 @@ When used inside pre-idea analysis, this skill should help populate:
 - how labels or targets are distributed
 - whether the data looks sufficient for the intended idea
 
-## Dynamic Depth
+## Dynamic Depth (Meta-Attribute Driven)
 
-The profiling depth should follow the data type and the research direction.
+Do not use fixed templates for specific domains (like CV or NLP). Instead, determine the profiling depth by extracting the data's meta-attributes (see `contracts/meta-attribute-contract.md`):
 
-Examples:
+1. **Structurality**: Is it strong (tables), semi (JSON), or unstructured (raw text/signals)?
+2. **Continuity**: Are the core signals discrete (categories, tokens) or continuous (sensor waves, pixels)?
+3. **Spatio-temporal**: Is the data static, sequential, spatial, or spatio-temporal?
+4. **Density/Sparsity**: Is the core signal dense or sparse?
 
-- CV data may need annotation density, class balance, and resolution distribution
-- VQA data may need modality alignment and answer diversity
-- text data may need repetition, length distribution, and label granularity
-- tabular data may need missingness concentration, leakage risk, and zero inflation
+Based on these attributes, dynamically profile:
+- The distribution of the core signal (e.g., continuous waveform variance, discrete token frequency).
+- The nature of the sparsity (e.g., rare events in a sequence, empty fields in a structure).
+- The potential sources of noise relevant to those attributes.
 
 ## Do Not
 

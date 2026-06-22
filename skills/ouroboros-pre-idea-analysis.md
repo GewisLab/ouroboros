@@ -48,17 +48,16 @@ Populate it with these Markdown files:
 6. summarize how the data may support or constrain the idea
 7. state uncertainty and protect the idea boundary
 
-## Dynamic Depth Rule
+## Dynamic Depth Rule (Meta-Attribute Driven)
 
-The depth of analysis must follow the data type and task direction.
+The depth of analysis must follow the data's meta-attributes (Structurality, Continuity, Spatio-temporal, Density/Sparsity), not hard-coded domain templates.
 Do not apply the same checklist mechanically to every dataset.
 
 Examples:
 
-- CV data needs annotation density, class imbalance, and geometry semantics
-- VQA or multimodal data needs image-text alignment and modality completeness
-- text data needs repetition, label diversity, and context density
-- tabular data needs missingness, leakage risk, and zero inflation
+- If the data is *Continuous and Sequential* (e.g., sensor waves, time-series), focus on signal-to-noise ratio, sensor drift, and event sparsity.
+- If the data is *Discrete and Spatio-temporal* (e.g., categorical event logs with coordinates), focus on spatial clustering, temporal gaps, and category imbalance across regions.
+- If the data is *Unstructured and Dense* (e.g., images or dense audio), focus on the clarity of the core features vs. background noise.
 
 ## Idea Boundary
 

@@ -35,15 +35,11 @@ Ouroboros exists to make dataset-first reasoning a stable behavior for agents.
 
 ## Repository Focus
 
-This repository focuses on general machine learning data preparation, including:
+This repository is designed to be highly flexible and domain-agnostic. It supports data from nearly any field—including Remote Sensing, Autonomous Driving, Radio Frequency, Physics, Computer Vision, LLMs, Agents, Atmospheric Science, Optoelectronics, Electromagnetics, etc.
 
-- image detection and segmentation datasets
-- VQA and multimodal datasets
-- text datasets
-- numeric and tabular datasets
-- generic training-ready data structures
+Instead of hard-coding rigid domain templates, Ouroboros uses a **Meta-Attribute Cognitive Framework** (analyzing Structurality, Continuity, Spatio-temporal properties, and Density) to dynamically extract the deep characteristics of any dataset.
 
-This repository does **not** target biology, medicine, or life sciences.
+*(Note: We explicitly exclude biology, medicine, and life sciences due to their unique, highly specialized semantic constraints).*
 
 ## Core Principles
 
@@ -67,13 +63,7 @@ This repository does **not** target biology, medicine, or life sciences.
 
 ## Supported Data Directions
 
-Ouroboros is designed for general machine learning data preparation, including:
-
-- image detection and segmentation datasets
-- VQA and multimodal datasets
-- text datasets
-- numeric and tabular datasets
-- other general training-ready data structures
+Ouroboros is completely flexible. It handles data from diverse domains (e.g., Computer Vision, LLMs, Remote Sensing, Physics, Autonomous Driving) by looking past the domain label and analyzing the data's underlying meta-attributes.
 
 It does not target biology, medicine, or life sciences.
 
@@ -99,10 +89,7 @@ ouroboros/
 │   ├── dataset-first-principle.md
 │   └── examples.md
 ├── contracts/
-│   ├── cv-detection-segmentation.md
-│   ├── vqa-multimodal.md
-│   ├── text-datasets.md
-│   └── numeric-tabular.md
+│   └── meta-attribute-contract.md
 ├── logo.png
 ├── README.md
 └── README_zh.md

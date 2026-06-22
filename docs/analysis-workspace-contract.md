@@ -35,15 +35,13 @@ Contains:
 
 Contains:
 
-- sparsity
-- missingness
-- imbalance
-- long-tail properties
-- signal density
-- modality coverage
-- other data-type-specific characteristics
+- Meta-attribute profile (Structurality, Continuity, Spatio-temporal, Density)
+- Core signal identification
+- Signal distribution (e.g., variance, frequency)
+- Sparsity nature
+- Noise and long-tail properties
 
-This file should adapt to the actual data type rather than forcing a rigid universal checklist.
+This file must be generated dynamically based on the dataset's meta-attributes, as defined in `contracts/meta-attribute-contract.md`. Do not use rigid, domain-specific checklists.
 
 ### `03_quality_audit.md`
 

@@ -19,10 +19,10 @@ Use `ouroboros-pre-idea-analysis` when the user wants to:
 
 Use `ouroboros-data-profiler` when the user wants to:
 
-- inspect fields
-- inspect dataset size
+- determine the data's meta-attributes (Structurality, Continuity, Spatio-temporal, Density)
+- inspect the core signal and its distribution
 - understand missingness or sparsity
-- inspect distribution, long-tail, or imbalance
+- inspect long-tail or noise patterns based on meta-attributes
 
 Use `ouroboros-quality-auditor` when the user wants to:
 

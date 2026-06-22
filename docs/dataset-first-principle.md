@@ -18,13 +18,12 @@ Many apparently strong research ideas fail for reasons that are visible before a
 
 ## What An Agent Should Check First
 
-Before discussing idea quality, an agent should ask:
+Before discussing idea quality, an agent should evaluate the data's meta-attributes (Structurality, Continuity, Spatio-temporal properties, Density) and ask:
 
-- what is the sample unit
+- what is the sample unit and core signal
 - how much data exists
-- which fields or modalities are actually present
-- whether the labels are usable
-- whether distribution problems are likely to affect the objective
+- what are the sparsity and distribution characteristics of the core signal
+- whether the meta-attributes align with the requirements of the objective
 - whether the structure is stable enough for preprocessing and conversion
 
 ## Principle In Practice
