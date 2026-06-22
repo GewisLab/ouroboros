@@ -5,6 +5,7 @@
 Ouroboros is a skill-first repository for dataset-first reasoning inside an external automated research system.
 Its purpose is not to expose a CLI.
 Its purpose is to help an agent quickly remember how to judge a dataset before judging an idea.
+When needed, that judgment is written into a standard English workspace named `data_analysis/`.
 
 ## Problem Statement
 
@@ -27,7 +28,8 @@ The correct order is:
 3. examine sparsity, imbalance, and inconsistency
 4. assess whether cleaning or normalization is required
 5. convert formats only after source and target contracts are understood
-6. evaluate idea viability with data reality in view
+6. write a pre-idea reference report
+7. evaluate idea viability with data reality in view
 
 ## Covered Data Domains
 
@@ -50,19 +52,22 @@ This repository does not target biology, medicine, or life sciences.
 - anomaly is not automatically an error
 - destructive cleaning must be explicit
 - conversion requires target-contract checks
+- pre-idea reporting must stay advisory
 - specialists should be narrow and composable
 
 ## Skill Topology
 
-The repository uses a `1 + 6 + 1` mental layout:
+The repository uses a `1 + 1 + 5 + 1` mental layout:
 
 - one overview document
+- one pre-idea analysis coordinator
 - one routing skill
 - five specialist work skills
 - one boundary guard
 
-The seven operational skills are:
+The eight operational skills are:
 
+- `ouroboros-pre-idea-analysis`
 - `ouroboros-orchestrator`
 - `ouroboros-data-profiler`
 - `ouroboros-quality-auditor`
@@ -91,6 +96,14 @@ All skills should prefer outputs with:
 - findings
 - risk and uncertainty
 - next recommended action
+
+Pre-idea tasks should also produce a stable artifact structure under `data_analysis/`.
+
+## Idea Boundary
+
+The repository is designed to support ideation, not replace it.
+Dataset analysis may reveal bottlenecks, ceiling effects, and mismatch risks.
+It must not overstep into categorical claims that an idea is good, bad, valid, or invalid.
 
 ## Success Criteria
 

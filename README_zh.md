@@ -8,38 +8,35 @@
 
 ## 它现在是什么
 
-Ouroboros 不再是一个以 CLI 为中心的代码仓库。
-它现在是一个以 Skill 为中心的参考仓库，用来帮助 agent 更快地完成数据理解、数据预处理、数据质量判断、结构归一化和格式转换。
+Ouroboros 是一个面向 AI agent 的数据智能仓库。
+它帮助 agent 在 idea 之前完成数据分析、理解数据特性、判断质量与风险、规划清洗和规整，并设计数据格式转换。
 
-这个仓库服务的核心场景是：
+核心目标很明确：
+先理解数据，再判断方向。
 
-1. 在评估 idea 之前先看数据
-2. 判断数据量是否足够
-3. 判断是否存在稀疏性、失衡、噪声和隐藏风险
-4. 判断是否需要清洗或结构规整
-5. 只有在目标约束清楚时才做格式转换
+## 我们能做什么
 
-目标很明确：
-不要在没有看清数据的情况下先对 idea 产生错误乐观。
+- 分析数据规模、schema、模态和样本单位
+- 分析稀疏性、失衡、长尾结构、缺失和信号密度
+- 检查数据质量风险、不一致、重复样本和可疑缺陷
+- 区分“数据本身的特性”和“真正的数据问题”
+- 自动组织 idea 前分析工作区 `data_analysis/`
+- 产出英文 Markdown 分析报告，供下游系统继续使用
+- 规划数据清洗，并显式说明是否有信息损失
+- 规整半标准或混乱数据结构
+- 设计转成 YOLO、COCO、多模态结构、文本格式或数值训练表等目标格式的方案
 
-## 为什么这样重构
+## 为什么重要
 
-在自动科研系统里，如果先看 idea 再看数据，经常会出现一种错觉：
-思路很好，但数据太少、太稀疏、太脏、太失衡，或者结构根本不支撑目标任务，最终效果并不会好。
+在真实科研或自动化研究流程里，很多 idea 看起来很好，但一旦深入看数据，就会发现：
 
-Ouroboros 的意义，就是把“先判断数据，再谈 idea”固化为 agent 的默认工作方式。
+- 数据量不够
+- 数据过于稀疏
+- 类别严重失衡
+- 噪声和缺陷太多
+- 数据结构与目标任务并不匹配
 
-## 仓库关注的数据类型
-
-本仓库主要覆盖通用机器学习数据准备场景，包括：
-
-- 纯图像检测与分割数据集
-- VQA 与多模态数据集
-- 文本数据集
-- 纯数字和表格型数据集
-- 其他通用训练数据结构
-
-本仓库**不面向**生物、医学或生命科学领域。
+Ouroboros 的作用，就是把“先看数据，再谈 idea”变成 agent 的稳定行为。
 
 ## 核心原则
 
@@ -49,6 +46,29 @@ Ouroboros 的意义，就是把“先判断数据，再谈 idea”固化为 agen
 - 异常不自动等于错误
 - 有损清洗必须显式说明
 - 格式转换必须先检查目标契约
+- idea 前分析不能越权替代 ideation
+
+## 典型工作流
+
+1. 识别当前分析的是什么数据
+2. 在需要时创建或维护 `data_analysis/` 工作区
+3. 分析数据结构、规模和模态覆盖情况
+4. 深入分析稀疏性、失衡、缺失、长尾和信号密度
+5. 审计质量风险和结构问题
+6. 总结这份数据对某个方向可能提供的支持或限制
+7. 只有在证据充分时才进入清洗、规整或格式转换
+
+## 支持的数据方向
+
+Ouroboros 面向通用机器学习数据准备场景，包括：
+
+- 图像检测与分割数据集
+- VQA 与多模态数据集
+- 文本数据集
+- 纯数字和表格型数据集
+- 其他通用训练数据结构
+
+本仓库**不面向**生物、医学或生命科学领域。
 
 ## 仓库结构
 
@@ -56,6 +76,7 @@ Ouroboros 的意义，就是把“先判断数据，再谈 idea”固化为 agen
 ouroboros/
 ├── skills/
 │   ├── ouroboros-system-overview.md
+│   ├── ouroboros-pre-idea-analysis.md
 │   ├── ouroboros-orchestrator.md
 │   ├── ouroboros-data-profiler.md
 │   ├── ouroboros-quality-auditor.md
@@ -65,6 +86,8 @@ ouroboros/
 │   └── ouroboros-boundary-guard.md
 ├── docs/
 │   ├── skill-suite-design.md
+│   ├── analysis-workspace-contract.md
+│   ├── idea-interference-boundary.md
 │   ├── routing-guide.md
 │   ├── dataset-first-principle.md
 │   └── examples.md
@@ -78,28 +101,49 @@ ouroboros/
 └── README_zh.md
 ```
 
-## Skill 组成
+## 核心能力
 
-- `ouroboros-system-overview`：全局总览，帮助 agent 快速记起整个体系
-- `ouroboros-orchestrator`：宽任务路由，不让 agent 一上来就乱做
-- `ouroboros-data-profiler`：看规模、字段、稀疏性、分布和长尾
-- `ouroboros-quality-auditor`：看脏数据、无效记录、漂移和质量风险
-- `ouroboros-cleaning-planner`：先出清洗策略，再决定是否真正修改
-- `ouroboros-format-normalizer`：把半标准或混乱结构规整为规范结构
-- `ouroboros-conversion-architect`：规划并验证目标格式转换
-- `ouroboros-boundary-guard`：防止过度推断、隐藏损失和错误自信
+- `Idea 前数据分析`：在评估方向前先建立数据证据层
+- `数据画像`：解释规模、字段、schema、分布和覆盖情况
+- `质量审计`：识别缺陷、风险、不一致和可疑问题
+- `清洗规划`：设计安全的清洗动作并标注可逆性
+- `格式规整`：让混乱结构先稳定下来
+- `格式转换规划`：设计目标格式映射与验证方案
+- `边界守卫`：防止过度推断，让结论保持参考性质
+
+## 输出结果
+
+当任务属于 idea 前数据分析时，默认输出一个英文 Markdown 工作区：
+
+`data_analysis/`
+
+标准输出包括：
+
+- task context
+- data overview
+- data characteristics
+- quality audit
+- idea-fit reference
+- boundaries and uncertainty
+- final reference report
 
 ## 使用方式
 
-这个仓库是给其他 agent 或自动科研系统加载的参考 Skill 仓库。
-它不依赖 Trae，也不再以 CLI 或 Python 包形式作为主产品呈现。
+把这个仓库作为你的 agent 或自动科研系统中的参考层加载即可。
 
-推荐使用顺序：
+推荐使用方式：
 
-1. 把整个仓库或选定的 Skill 文档喂给 agent
-2. 让 agent 先识别当前任务类型
-3. 让 agent 先做数据预判断，再评估 idea
-4. 根据任务路由到画像、审计、清洗、规整或转换 Skill
+1. 把整个仓库或部分文档加载进 agent 上下文
+2. 先识别任务是画像、审计、清洗、规整、转换还是 idea 前分析
+3. 如果任务和 idea 前数据判断相关，就创建 `data_analysis/`
+4. 让 agent 产出英文 Markdown 报告作为稳定输出层
+5. 再把这些报告用于后续研究判断或方案设计
+
+仓库中的 `skills/`、`docs/` 和 `contracts/` 共同定义了：
+
+- agent 应该如何思考
+- agent 应该遵守哪些边界
+- 分析结果应该如何组织
 
 ## 许可证
 

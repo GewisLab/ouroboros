@@ -10,6 +10,13 @@ If the request is broad, mixed, or ambiguous, start with `ouroboros-orchestrator
 
 ## Skill Selection
 
+Use `ouroboros-pre-idea-analysis` when the user wants to:
+
+- analyze the dataset before ideation
+- create a `data_analysis/` folder
+- produce a final English Markdown reference report
+- understand whether the dataset appears supportive or constraining for an idea
+
 Use `ouroboros-data-profiler` when the user wants to:
 
 - inspect fields
@@ -56,14 +63,16 @@ Use `ouroboros-boundary-guard` when:
 The preferred order is:
 
 1. orchestrate
-2. profile
-3. audit if needed
-4. plan cleaning if needed
-5. normalize if needed
-6. convert if justified
-7. guard boundaries throughout
+2. create `data_analysis/` if pre-idea analysis is required
+3. profile
+4. audit if needed
+5. plan cleaning if needed
+6. normalize if needed
+7. convert if justified
+8. guard boundaries throughout
 
 ## Anti-Pattern
 
 Do not jump from a vague user request directly to format conversion.
 Do not decide that data is ready for research use before inspecting scale, structure, and quality.
+Do not let dataset analysis replace scientific judgment about the idea.

@@ -23,6 +23,11 @@ Profile:
 - long-tail patterns
 - basic distribution shape
 
+When used inside pre-idea analysis, this skill should help populate:
+
+- `01_data_overview.md`
+- `02_data_characteristics.md`
+
 ## Questions To Answer
 
 - what does one sample represent
@@ -31,6 +36,17 @@ Profile:
 - which fields are sparse or missing
 - how labels or targets are distributed
 - whether the data looks sufficient for the intended idea
+
+## Dynamic Depth
+
+The profiling depth should follow the data type and the research direction.
+
+Examples:
+
+- CV data may need annotation density, class balance, and resolution distribution
+- VQA data may need modality alignment and answer diversity
+- text data may need repetition, length distribution, and label granularity
+- tabular data may need missingness concentration, leakage risk, and zero inflation
 
 ## Do Not
 

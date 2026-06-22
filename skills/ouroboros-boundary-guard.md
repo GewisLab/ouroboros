@@ -24,6 +24,7 @@ Prevent these failure modes:
 - treating every anomaly as an error
 - hiding information loss in cleaning or conversion
 - overclaiming what the dataset can support
+- letting pre-idea analysis turn into idea judgment
 
 ## Confidence Labels
 
@@ -51,6 +52,20 @@ Do not treat:
 - rare categories
 
 as automatic defects.
+
+Do not convert:
+
+- low ceiling expectations
+- sector-specific benchmark limits
+- sparse but real data characteristics
+
+into blanket claims that the idea itself is bad or invalid.
+
+## Pre-Idea Reporting Rule
+
+When analysis is written into `data_analysis/`, keep the tone advisory.
+The report may describe support, constraint, bottleneck, and uncertainty.
+The report must not behave like a final decision memo on the idea.
 
 ## Output Shape
 

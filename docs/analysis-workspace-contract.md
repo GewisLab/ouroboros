@@ -1,0 +1,94 @@
+# Analysis Workspace Contract
+
+## Purpose
+
+This document defines the standard workspace that an agent should create when performing dataset analysis before ideation.
+
+The workspace name is always:
+
+`data_analysis/`
+
+The workspace is English-only and Markdown-only by default.
+
+## Required Files
+
+### `00_task_context.md`
+
+Contains:
+
+- user task
+- intended research direction
+- known constraints
+- dataset type hypothesis
+
+### `01_data_overview.md`
+
+Contains:
+
+- sample unit
+- data modality
+- schema overview
+- dataset size
+- field or annotation structure
+
+### `02_data_characteristics.md`
+
+Contains:
+
+- sparsity
+- missingness
+- imbalance
+- long-tail properties
+- signal density
+- modality coverage
+- other data-type-specific characteristics
+
+This file should adapt to the actual data type rather than forcing a rigid universal checklist.
+
+### `03_quality_audit.md`
+
+Contains:
+
+- confirmed defects
+- likely defects
+- suspicious but unconfirmed issues
+- structural inconsistency
+- annotation or label risks
+
+### `04_idea_fit_reference.md`
+
+Contains:
+
+- where the dataset appears supportive
+- where the dataset appears restrictive
+- likely bottlenecks
+- data-task mismatch risk
+
+This file is a reference, not a decision memo.
+
+### `05_boundaries_and_uncertainty.md`
+
+Contains:
+
+- uncertain assumptions
+- missing evidence
+- domain boundaries
+- what must not be overclaimed
+
+### `final_reference_report.md`
+
+Contains a concise synthesis of all previous files for downstream system consumption.
+
+## Core Constraints
+
+- Do not replace ideation with data analysis.
+- Do not convert data limitations into categorical rejection of the idea.
+- Do not call every unusual characteristic a defect.
+- Do not claim dataset readiness without structural evidence.
+
+## Writing Style
+
+- use English
+- prefer factual statements over persuasion
+- distinguish confirmed findings from inferred ones
+- keep the tone advisory

@@ -8,26 +8,30 @@
 
 ## What It Is
 
-Ouroboros is no longer a CLI-first codebase.
-It is a skill-first reference repository for agentic data understanding, data preprocessing, data quality judgment, data normalization, and dataset format conversion.
+Ouroboros is a dataset intelligence repository for AI agents.
+It helps agents analyze data before ideation, understand data characteristics, inspect quality and risk, plan cleaning and normalization, and design format conversion.
 
-This repository is designed to help an AI agent remember the correct order of reasoning before a research idea is evaluated:
+The core goal is simple:
+understand the data before trusting the idea.
 
-1. inspect the dataset first
-2. estimate whether the data is sufficient
-3. identify sparsity, imbalance, noise, and hidden risks
-4. decide whether cleaning or normalization is needed
-5. convert formats only after structural constraints are clear
+## What Ouroboros Can Do
 
-The goal is simple:
-good ideas should not be judged before the data is understood.
+- inspect dataset scale, schema, modality, and sample unit
+- analyze sparsity, imbalance, long-tail structure, and signal density
+- identify data quality risks, inconsistency, duplication, and suspicious defects
+- distinguish real data characteristics from actual data problems
+- organize pre-idea analysis into a standard `data_analysis/` workspace
+- produce English Markdown analysis reports for downstream systems
+- plan cleaning without hiding information loss
+- normalize messy or semi-standard structures
+- design conversions into target formats such as YOLO, COCO, multimodal structures, text formats, and numeric training-ready tables
 
-## Why This Exists
+## Why It Matters
 
-In an automated research pipeline, starting with ideas before inspecting data often leads to false optimism.
-Some datasets look promising but are too sparse, too small, too noisy, too imbalanced, or structurally mismatched for the intended task.
+In real research workflows, many ideas look strong until the data is inspected closely.
+The dataset may be too small, too sparse, too imbalanced, too noisy, or structurally mismatched for the intended direction.
 
-Ouroboros exists to make dataset-first judgment a stable behavior for agents.
+Ouroboros exists to make dataset-first reasoning a stable behavior for agents.
 
 ## Repository Focus
 
@@ -49,6 +53,29 @@ This repository does **not** target biology, medicine, or life sciences.
 - anomaly is not automatically an error
 - destructive cleaning must be explicit
 - format conversion requires target-contract checks
+- pre-idea analysis must not overrule ideation
+
+## Typical Workflow
+
+1. understand what kind of data is being analyzed
+2. create or maintain the `data_analysis/` workspace when pre-idea analysis is needed
+3. inspect dataset structure, size, and modality coverage
+4. analyze characteristics such as sparsity, imbalance, missingness, and signal density
+5. audit quality risks and structural issues
+6. summarize what the data appears to support or constrain
+7. clean, normalize, or convert only when justified by evidence
+
+## Supported Data Directions
+
+Ouroboros is designed for general machine learning data preparation, including:
+
+- image detection and segmentation datasets
+- VQA and multimodal datasets
+- text datasets
+- numeric and tabular datasets
+- other general training-ready data structures
+
+It does not target biology, medicine, or life sciences.
 
 ## Repository Structure
 
@@ -56,6 +83,7 @@ This repository does **not** target biology, medicine, or life sciences.
 ouroboros/
 ├── skills/
 │   ├── ouroboros-system-overview.md
+│   ├── ouroboros-pre-idea-analysis.md
 │   ├── ouroboros-orchestrator.md
 │   ├── ouroboros-data-profiler.md
 │   ├── ouroboros-quality-auditor.md
@@ -65,6 +93,8 @@ ouroboros/
 │   └── ouroboros-boundary-guard.md
 ├── docs/
 │   ├── skill-suite-design.md
+│   ├── analysis-workspace-contract.md
+│   ├── idea-interference-boundary.md
 │   ├── routing-guide.md
 │   ├── dataset-first-principle.md
 │   └── examples.md
@@ -78,28 +108,45 @@ ouroboros/
 └── README_zh.md
 ```
 
-## Skills
+## Main Capabilities
 
-- `ouroboros-system-overview`: short global memory for the entire repository
-- `ouroboros-orchestrator`: routes broad requests to the right specialist skill
-- `ouroboros-data-profiler`: inspects scale, fields, sparsity, and distributions
-- `ouroboros-quality-auditor`: finds invalid records, drift, inconsistency, and quality risk
-- `ouroboros-cleaning-planner`: designs cleaning strategies with explicit loss awareness
-- `ouroboros-format-normalizer`: turns messy or semi-standard structures into canonical ones
-- `ouroboros-conversion-architect`: plans and validates conversions into target formats
-- `ouroboros-boundary-guard`: prevents overclaiming, hidden loss, and unsafe assumptions
+- `Pre-Idea Analysis`: builds evidence before idea evaluation
+- `Data Profiling`: explains scale, fields, schema, distribution, and coverage
+- `Quality Auditing`: finds defects, risks, inconsistencies, and suspicious cases
+- `Cleaning Planning`: proposes safe cleaning actions with explicit reversibility
+- `Format Normalization`: stabilizes messy structures before downstream use
+- `Conversion Planning`: prepares mappings into target dataset formats
+- `Boundary Guarding`: prevents overclaiming and keeps analysis advisory
+
+## Output
+
+For pre-idea analysis, Ouroboros uses an English Markdown workspace named:
+
+`data_analysis/`
+
+The standard output includes:
+
+- task context
+- data overview
+- data characteristics
+- quality audit
+- idea-fit reference
+- boundaries and uncertainty
+- final reference report
 
 ## How To Use This Repository
 
-Use this repository as a reference skill pack inside another agent or automated research system.
-It is not tied to Trae, and it is not presented as an installable CLI or Python package.
+Use this repository as a reference layer inside your agent or automated research system.
 
-The intended pattern is:
+Recommended usage:
 
-1. load the repository or selected skill documents into your agent context
-2. let the agent classify the task
-3. let the agent inspect the dataset before evaluating the idea
-4. let the agent route to profiling, auditing, cleaning, normalization, or conversion guidance
+1. load the repository or selected documents into the agent context
+2. classify the task as profiling, audit, cleaning, normalization, conversion, or pre-idea analysis
+3. create `data_analysis/` when the task is idea-adjacent dataset analysis
+4. generate English Markdown reports as the stable output layer
+5. use those reports as evidence for later research decisions
+
+The repository structure under `skills/`, `docs/`, and `contracts/` defines how the agent should reason, what boundaries it should respect, and how analysis outputs should be organized.
 
 ## License
 

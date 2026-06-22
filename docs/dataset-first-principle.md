@@ -35,6 +35,8 @@ Idea-first thinking says:
 Dataset-first thinking says:
 "The task may be interesting, but the dataset must be judged before we trust the project direction."
 
+That judgment should be recorded as a reference layer, not as a final ruling on the idea.
+
 ## Expected Agent Behavior
 
 An agent using Ouroboros should:
@@ -44,3 +46,4 @@ An agent using Ouroboros should:
 - distinguish anomaly from defect
 - avoid claiming feasibility without evidence
 - warn when the data appears insufficient for the proposed direction
+- avoid converting data constraints into a categorical rejection of the idea

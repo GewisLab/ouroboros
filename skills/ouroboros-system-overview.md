@@ -13,6 +13,7 @@ Use this document to quickly remember what Ouroboros is for.
 Ouroboros is a dataset-first skill system for:
 
 - data understanding
+- pre-idea data analysis
 - data quality judgment
 - safe cleaning
 - structure normalization
@@ -22,6 +23,7 @@ Ouroboros is a dataset-first skill system for:
 ## Core Rule
 
 Do not evaluate a research idea before checking the dataset that is expected to support it.
+Do not let dataset analysis replace ideation.
 
 ## Covered Domains
 
@@ -44,10 +46,20 @@ Do not evaluate a research idea before checking the dataset that is expected to 
 4. decide whether cleaning is needed
 5. decide whether normalization is needed
 6. convert only after source and target constraints are clear
+7. write the outcome as a reference, not an idea verdict
+
+## Standard Workspace
+
+When pre-idea analysis is required, create or maintain:
+
+`data_analysis/`
+
+This workspace should contain English Markdown reports that describe evidence, risk, fit, and uncertainty.
 
 ## Available Skills
 
 - `ouroboros-orchestrator`
+- `ouroboros-pre-idea-analysis`
 - `ouroboros-data-profiler`
 - `ouroboros-quality-auditor`
 - `ouroboros-cleaning-planner`

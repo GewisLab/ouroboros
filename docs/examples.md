@@ -8,15 +8,17 @@ User intent:
 Preferred sequence:
 
 1. `ouroboros-orchestrator`
-2. `ouroboros-data-profiler`
-3. `ouroboros-quality-auditor`
-4. `ouroboros-boundary-guard`
+2. `ouroboros-pre-idea-analysis`
+3. `ouroboros-data-profiler`
+4. `ouroboros-quality-auditor`
+5. `ouroboros-boundary-guard`
 
 Why:
 
 - the rare class may be too sparse
 - class imbalance may dominate the outcome
 - the research idea should not be judged before the label distribution is known
+- the conclusion should be written as a `data_analysis/` reference rather than an idea verdict
 
 ## Example 2: Multimodal Dataset Readiness
 
@@ -26,9 +28,10 @@ User intent:
 Preferred sequence:
 
 1. `ouroboros-orchestrator`
-2. `ouroboros-data-profiler`
-3. `ouroboros-format-normalizer`
-4. `ouroboros-conversion-architect`
+2. `ouroboros-pre-idea-analysis`
+3. `ouroboros-data-profiler`
+4. `ouroboros-format-normalizer`
+5. `ouroboros-conversion-architect`
 
 Why:
 
@@ -44,11 +47,12 @@ User intent:
 Preferred sequence:
 
 1. `ouroboros-orchestrator`
-2. `ouroboros-quality-auditor`
-3. `ouroboros-cleaning-planner`
-4. `ouroboros-format-normalizer`
-5. `ouroboros-conversion-architect`
-6. `ouroboros-boundary-guard`
+2. `ouroboros-pre-idea-analysis`
+3. `ouroboros-quality-auditor`
+4. `ouroboros-cleaning-planner`
+5. `ouroboros-format-normalizer`
+6. `ouroboros-conversion-architect`
+7. `ouroboros-boundary-guard`
 
 Why:
 
@@ -64,11 +68,13 @@ User intent:
 Preferred sequence:
 
 1. `ouroboros-orchestrator`
-2. `ouroboros-data-profiler`
-3. `ouroboros-quality-auditor`
-4. `ouroboros-boundary-guard`
+2. `ouroboros-pre-idea-analysis`
+3. `ouroboros-data-profiler`
+4. `ouroboros-quality-auditor`
+5. `ouroboros-boundary-guard`
 
 Why:
 
 - missingness, drift, and sample size may invalidate the idea
 - the idea should be screened against data reality first
+- the final output should remain a reference report, not a direct rejection of the idea

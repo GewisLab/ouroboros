@@ -21,6 +21,7 @@ Examples:
 
 Classify the request into one or more of:
 
+- pre-idea analysis
 - profiling
 - quality audit
 - cleaning planning
@@ -29,6 +30,13 @@ Classify the request into one or more of:
 - boundary guarding
 
 ## Routing Rules
+
+Route to `ouroboros-pre-idea-analysis` when the main need is:
+
+- dataset inspection before ideation
+- creating a `data_analysis/` folder
+- generating a pre-idea reference report
+- checking whether the data appears supportive or constraining without overruling the idea
 
 Route to `ouroboros-data-profiler` for:
 
@@ -66,6 +74,11 @@ Route to `ouroboros-conversion-architect` for:
 
 Bring in `ouroboros-boundary-guard` whenever certainty is weak or a lossy action is proposed.
 
+## Idea Boundary
+
+If the user asks whether data is suitable for an idea, the answer should remain advisory.
+The orchestrator should route toward evidence gathering and reference reporting, not toward categorical idea approval or rejection.
+
 ## Output Shape
 
 - task type
@@ -74,3 +87,4 @@ Bring in `ouroboros-boundary-guard` whenever certainty is weak or a lossy action
 - what is uncertain
 - best next skill
 - why that skill should lead
+- whether a `data_analysis/` workspace should be created
