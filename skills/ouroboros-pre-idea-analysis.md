@@ -36,6 +36,7 @@ Populate it with these Markdown files:
 - `03_quality_audit.md`
 - `04_idea_fit_reference.md`
 - `05_boundaries_and_uncertainty.md`
+- `06_cross_dataset_generalization.md` (Optional, only if multiple datasets are provided)
 - `final_reference_report.md`
 
 ## Analysis Order
@@ -45,8 +46,10 @@ Populate it with these Markdown files:
 3. profile structure, size, and modality coverage
 4. inspect sparsity, imbalance, missingness, and signal density
 5. inspect quality risks and structural defects
-6. summarize how the data may support or constrain the idea
-7. state uncertainty and protect the idea boundary
+6. **Information Bounding**: establish the theoretical ceiling (SNR, intrinsic dimensionality) of the data
+7. **Cross-Dataset Shift** (if applicable): analyze covariate shift, concept drift, and causal invariance across dataset clusters
+8. summarize how the data may support or constrain the idea
+9. state uncertainty and apply the Sufficiency Stopping Rule
 
 ## Dynamic Depth Rule (Meta-Attribute Driven)
 

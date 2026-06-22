@@ -72,6 +72,16 @@ Contains:
 - missing evidence
 - domain boundaries
 - what must not be overclaimed
+- **Information Bounding**: At what point does further analysis yield no new actionable information for the idea?
+
+### `06_cross_dataset_generalization.md` (Optional, triggered only for multiple datasets)
+
+Contains:
+
+- **Covariate Shift**: How does the input distribution change across the datasets?
+- **Concept Drift**: Do the target labels or core signals change meaning across the datasets?
+- **Causal Invariance**: What structural or statistical properties remain strictly invariant across all datasets in the cluster?
+- **Generalization Risk**: Is the data cluster diverse enough to support a generalizable research claim?
 
 ### `final_reference_report.md`
 

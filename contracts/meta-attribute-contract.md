@@ -11,7 +11,7 @@ By analyzing data through its meta-attributes, you can accurately profile *any* 
 
 ## 2. Meta-Attribute Dimensions
 
-When evaluating any dataset, assess it across these four primary dimensions:
+When evaluating any dataset, assess it across these advanced cognitive dimensions:
 
 ### 2.1 Structurality (How is the data organized?)
 *   **Strongly Structured:** Strict schemas, tabular formats, relational databases (e.g., SQL, CSV).
@@ -32,7 +32,27 @@ When evaluating any dataset, assess it across these four primary dimensions:
 *   **Dense:** Information is present uniformly across the sample (e.g., an image where every pixel matters, a fully populated table).
 *   **Sparse:** The core signal occupies only a small fraction of the available space/dimensions (e.g., bounding boxes on a large background, rare event logs, highly zero-inflated matrices).
 
-## 3. Extracting Deep Characteristics via Meta-Attributes
+### 2.5 Information Capacity & Bounding (Where is the ceiling?)
+*   **Intrinsic Dimensionality:** What is the true "degree of freedom" of the signal? (e.g., high-res images might only contain low-dimensional semantic variance).
+*   **Signal-to-Noise Ratio (SNR) Bound:** What is the inherent, irreducible noise (aleatoric uncertainty) in this distribution? (e.g., US stock market data inherently contains massive irreducible noise; this is a *feature*, not a *defect*).
+
+### 2.6 Distributional Homology (For Multiple Datasets / Data Clusters)
+When evaluating groups of datasets (e.g., Dataset A from 2020, Dataset B from 2024), evaluate their shift:
+*   **Covariate Shift:** Does the input distribution change while the underlying logic remains the same?
+*   **Concept Drift:** Does the meaning of the features change across datasets?
+*   **Causal Invariance:** What features or correlations remain strictly invariant across all dataset clusters? (Crucial for testing true generalization).
+
+## 3. Natural Characteristic vs. Defect (The Boundary)
+
+**Do not confuse a natural statistical characteristic with a "dirty data error".**
+
+*   **Extreme Long-tail (e.g., IP102 dataset):** This is a natural characteristic of real-world biology/internet traffic. It is *not* an error.
+*   **High Variance/Noise (e.g., Econometrics, Financial data):** Massive noise is the natural state of the system. It is *not* a defect that needs "cleaning".
+*   **Extreme Sparsity (e.g., Rare event detection):** Missing data (zeroes) is the actual signal.
+
+**A defect/error** is a violation of the data's own structural or physical logic (e.g., a bounding box with negative width, a timestamp from the future, a corrupted file header).
+
+## 4. Extracting Deep Characteristics via Meta-Attributes
 
 Instead of checking "Are there missing bounding boxes?", use the meta-attributes to deduce deeper characteristics:
 

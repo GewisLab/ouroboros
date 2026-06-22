@@ -88,10 +88,7 @@ ouroboros/
 │   ├── dataset-first-principle.md
 │   └── examples.md
 ├── contracts/
-│   ├── cv-detection-segmentation.md
-│   ├── vqa-multimodal.md
-│   ├── text-datasets.md
-│   └── numeric-tabular.md
+│   └── meta-attribute-contract.md
 ├── logo.png
 ├── README.md
 └── README_zh.md

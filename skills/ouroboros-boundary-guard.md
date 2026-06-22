@@ -50,8 +50,9 @@ Do not treat:
 - sparsity
 - outliers
 - rare categories
+- inherent noise/high variance
 
-as automatic defects.
+as automatic defects. For example, stock market data has high variance inherently; the IP102 dataset has an extreme long tail inherently. These are *characteristics*, not *errors*.
 
 Do not convert:
 
@@ -60,6 +61,16 @@ Do not convert:
 - sparse but real data characteristics
 
 into blanket claims that the idea itself is bad or invalid.
+
+## The Principle of Sufficiency (Stopping Rule)
+
+To prevent infinite analysis loops, you must apply **Information Bounding**:
+Stop analyzing when the information bounds are established. Once you have enough statistical evidence to prove whether the data's meta-attributes (and cross-dataset homology, if applicable) can support the idea's core hypothesis, **stop**. Do not endlessly mine trivial variances or deep correlations that do not alter the conclusion.
+
+## Non-Interference with Native Reasoning
+
+This skill is designed to *accelerate* your understanding of data, not to *control* or *handicap* your native reasoning.
+If you observe a pattern that does not fit standard templates but is clearly supported by the data's meta-attributes, trust your native reasoning over rigid checklists.
 
 ## Pre-Idea Reporting Rule
 

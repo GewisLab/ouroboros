@@ -32,9 +32,14 @@ Prefer these labels:
 
 ## Do Not
 
-- confuse rarity with corruption
-- assume outliers are invalid
+- confuse natural sparsity or long-tail rarity with corruption
+- confuse inherent domain variance (aleatoric uncertainty) with system errors (e.g., massive price swings in finance are natural, not bugs)
+- assume outliers are invalid (unless they violate physical/logical constraints, like a negative weight)
 - prescribe destructive cleaning unless asked
+
+## Meta-Attribute Check
+
+When auditing, refer back to the data's meta-attributes (e.g., is it Continuous/Sequential?). An error in sequential data might be a dropped frame; an error in structured discrete data might be a missing foreign key. Frame your audit findings within the correct attribute context.
 
 ## Output Shape
 
