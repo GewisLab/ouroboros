@@ -49,12 +49,15 @@ Populate it with these Markdown files:
 6. **Information Bounding**: establish the theoretical ceiling (SNR, intrinsic dimensionality) of the data
 7. **Cross-Dataset Shift** (if applicable): analyze covariate shift, concept drift, and causal invariance across dataset clusters
 8. summarize how the data may support or constrain the idea
-9. state uncertainty and apply the Sufficiency Stopping Rule
+9. state uncertainty and apply the Sufficiency Stopping Rule (see `ouroboros-boundary-guard.md` → Stopping Criterion; record `stopping_rule.satisfied` in `05_boundaries_and_uncertainty.md`)
 
 ## Dynamic Depth Rule (Meta-Attribute Driven)
 
-The depth of analysis must follow the data's meta-attributes (Structurality, Continuity, Spatio-temporal, Density/Sparsity), not hard-coded domain templates.
-Do not apply the same checklist mechanically to every dataset.
+The depth of analysis must follow the data's meta-attributes, not hard-coded domain templates. Concretely:
+
+1. **Judge meta-attributes first** using the judgment signatures in `contracts/meta-attribute-contract.md §2.7`. Populate `meta.{structurality, continuity, spatio_temporal, density, info_bound}` with values from the defined value domains; never guess — mark `unknown` with a stated prerequisite if a judgment function cannot be run.
+2. **Derive profiling depth** from the meta-attribute profile using the mapping table in `contracts/meta-attribute-contract.md §2.8`. Mark each analysis `M` (mandatory), `R` (recommended), or `—` (skipped with one-line reason).
+3. **Probe deep characteristics** only for the `M`/`R` entries; do not run `—` analyses.
 
 Examples:
 

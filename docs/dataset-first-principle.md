@@ -18,13 +18,15 @@ Many apparently strong research ideas fail for reasons that are visible before a
 
 ## What An Agent Should Check First
 
-Before discussing idea quality, an agent should evaluate the data's meta-attributes (Structurality, Continuity, Spatio-temporal properties, Density) and ask:
+Before discussing idea quality, an agent should evaluate the data's meta-attributes via the judgment signatures in `contracts/meta-attribute-contract.md §2.7` (Structurality, Continuity, Spatio-temporal, Density, Information Bounding, Distributional Homology) and ask:
 
 - what is the sample unit and core signal
 - how much data exists
-- what are the sparsity and distribution characteristics of the core signal
+- what are the sparsity and distribution characteristics of the core signal (each finding with `raw_stat` + `method` + `confidence`)
 - whether the meta-attributes align with the requirements of the objective
 - whether the structure is stable enough for preprocessing and conversion
+- whether the information bound (SNR / intrinsic dimensionality) places a ceiling on the idea
+- whether cross-dataset homology (if §2.6 trigger fires) supports a generalization claim
 
 ## Principle In Practice
 

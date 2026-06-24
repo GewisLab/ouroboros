@@ -35,9 +35,9 @@ Ouroboros exists to make dataset-first reasoning a stable behavior for agents.
 
 ## Repository Focus
 
-This repository is designed to be highly flexible and domain-agnostic. It supports data from nearly any field—including Remote Sensing, Autonomous Driving, Radio Frequency, Physics, Computer Vision, LLMs, Agents, Atmospheric Science, Optoelectronics, Electromagnetics, etc.
+This repository is domain-agnostic by design. It does not maintain a fixed list of supported domains; instead it analyzes any dataset through its meta-attributes (Structurality, Continuity, Spatio-temporal, Density, Information Bounding, Distributional Homology) as defined in `contracts/meta-attribute-contract.md`. This lets it handle data from nearly any field — Remote Sensing, Autonomous Driving, Radio Frequency, Physics, Computer Vision, LLMs, Agents, Atmospheric Science, Optoelectronics, Electromagnetics, etc. — without hard-coded domain templates. The list above is illustrative, not exhaustive.
 
-Instead of hard-coding rigid domain templates, Ouroboros uses a **Meta-Attribute Cognitive Framework** (analyzing Structurality, Continuity, Spatio-temporal properties, and Density) to dynamically extract the deep characteristics of any dataset.
+Instead of hard-coding rigid domain templates, Ouroboros uses a **Meta-Attribute Cognitive Framework** to dynamically extract the deep characteristics of any dataset.
 
 *(Note: We explicitly exclude biology, medicine, and life sciences due to their unique, highly specialized semantic constraints).*
 

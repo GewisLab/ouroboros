@@ -33,12 +33,7 @@ The correct order is:
 
 ## Covered Data Domains
 
-- image detection datasets
-- image segmentation datasets
-- VQA datasets
-- multimodal instruction datasets
-- text datasets
-- numeric and tabular datasets
+Ouroboros is domain-agnostic. It does not maintain a fixed list of supported domains; instead it analyzes any dataset through its meta-attributes (see `contracts/meta-attribute-contract.md`). The README lists illustrative examples (Remote Sensing, Autonomous Driving, RF, Physics, CV, LLMs, Agents, Atmospheric Science, Optoelectronics, Electromagnetics) — these are examples, not an enumeration of supported scopes.
 
 ## Excluded Domains
 
@@ -57,13 +52,13 @@ This repository does not target biology, medicine, or life sciences.
 
 ## Skill Topology
 
-The repository uses a `1 + 1 + 5 + 1` mental layout:
+The repository uses a `1 + 1 + 1 + 5 + 1` mental layout (8 operational skills total):
 
-- one overview document
-- one pre-idea analysis coordinator
-- one routing skill
-- five specialist work skills
-- one boundary guard
+- 1 overview document (`ouroboros-system-overview`)
+- 1 pre-idea analysis coordinator (`ouroboros-pre-idea-analysis`)
+- 1 routing skill (`ouroboros-orchestrator`)
+- 5 specialist work skills (`ouroboros-data-profiler`, `ouroboros-quality-auditor`, `ouroboros-cleaning-planner`, `ouroboros-format-normalizer`, `ouroboros-conversion-architect`)
+- 1 boundary guard (`ouroboros-boundary-guard`)
 
 The eight operational skills are:
 

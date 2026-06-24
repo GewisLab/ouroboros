@@ -19,8 +19,9 @@ Use `ouroboros-pre-idea-analysis` when the user wants to:
 
 Use `ouroboros-data-profiler` when the user wants to:
 
-- determine the data's meta-attributes (Structurality, Continuity, Spatio-temporal, Density)
-- inspect the core signal and its distribution
+- determine the data's meta-attributes via the judgment signatures in `contracts/meta-attribute-contract.md §2.7`
+- derive profiling depth from the mapping table in `contracts/meta-attribute-contract.md §2.8`
+- inspect the core signal and its distribution (with `raw_stat` + `method` + `confidence`)
 - understand missingness or sparsity
 - inspect long-tail or noise patterns based on meta-attributes
 
@@ -64,15 +65,16 @@ The preferred order is:
 
 1. orchestrate
 2. create `data_analysis/` if pre-idea analysis is required
-3. profile
-4. audit if needed
+3. profile (judge meta-attributes via §2.7 → derive depth via §2.8)
+4. audit if needed (findings must carry `severity` + `confidence` + `raw_stat` + `evidence` + `severity_reason`)
 5. plan cleaning if needed
 6. normalize if needed
 7. convert if justified
-8. guard boundaries throughout
+8. guard boundaries throughout (apply the Stopping Criterion before closing the workspace)
 
 ## Anti-Pattern
 
 Do not jump from a vague user request directly to format conversion.
 Do not decide that data is ready for research use before inspecting scale, structure, and quality.
 Do not let dataset analysis replace scientific judgment about the idea.
+Do not close `data_analysis/` while `stopping_rule.satisfied = false` and a missing prerequisite is undocumented.

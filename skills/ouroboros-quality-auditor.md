@@ -21,14 +21,26 @@ Audit for:
 - suspicious outliers
 - drift or subset mismatch
 
+## Scope Boundary (vs Data Profiler)
+
+Auditor owns **defects**: violations of the data's own structural or physical logic (corrupted records, negative width, timestamps from the future, contradictory annotations, exact/near-duplicates, file header corruption).
+
+Profiler owns **statistical characteristics** (distribution, sparsity, long-tail, variance, drift-as-fact). Do not re-report profiler findings as audit items.
+
+Drift → defect escalation rule: Auditor may declare drift a defect *only if* a stated sampling/protocol constraint exists and is violated. Otherwise drift remains a profiler characteristic. Inherent aleatoric variance (financial noise, IP102 long tail) is never an audit finding.
+
 ## Severity Levels
 
-Prefer these labels:
+Prefer these labels, each paired with a confidence value in `[0,1]` and the raw evidence statistic:
 
-- hard error
-- likely error
-- risk signal
-- noteworthy but not confirmed wrong
+| Label | Confidence required | Must include |
+|---|---|---|
+| hard error | ≥0.9 | raw offending record(s) + violated constraint |
+| likely error | 0.7–0.9 | raw statistic + reasoning |
+| risk signal | 0.5–0.7 | supporting statistic |
+| noteworthy but not confirmed wrong | <0.5 | observation + what would confirm |
+
+Every finding must carry: `severity`, `confidence`, `raw_stat` (the measured value), `evidence` (records / counts / linkage), `severity_reason` (why this label, not the next). Findings without `raw_stat` are invalid.
 
 ## Do Not
 

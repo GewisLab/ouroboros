@@ -27,10 +27,7 @@ Do not let dataset analysis replace ideation.
 
 ## Covered Domains
 
-- image detection and segmentation
-- VQA and multimodal data
-- text datasets
-- numeric and tabular data
+Ouroboros is domain-agnostic by design. It does not enumerate supported domains; instead it analyzes any dataset through its meta-attributes (Structurality, Continuity, Spatio-temporal, Density, Information Bounding, Distributional Homology) as defined in `contracts/meta-attribute-contract.md`. See the README "Repository Focus" section for illustrative — not exhaustive — domain examples.
 
 ## Excluded Domains
 

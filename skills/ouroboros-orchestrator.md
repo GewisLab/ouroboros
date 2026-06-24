@@ -45,6 +45,7 @@ Route to `ouroboros-data-profiler` for:
 - sparsity
 - imbalance
 - distribution
+- meta-attribute judgment (see `contracts/meta-attribute-contract.md §2.7`)
 
 Route to `ouroboros-quality-auditor` for:
 
@@ -52,6 +53,7 @@ Route to `ouroboros-quality-auditor` for:
 - invalid records
 - duplicates
 - suspicious outliers
+- contradictions / protocol violations (not statistical characteristics — those belong to the profiler)
 
 Route to `ouroboros-cleaning-planner` for:
 
@@ -73,6 +75,25 @@ Route to `ouroboros-conversion-architect` for:
 - training-ready export planning
 
 Bring in `ouroboros-boundary-guard` whenever certainty is weak or a lossy action is proposed.
+
+## Multi-Skill Conflict Resolution
+
+When a request matches multiple skills, apply this priority (highest first):
+
+1. `ouroboros-boundary-guard` — always wins if a destructive/lossy action is proposed or evidence is weak.
+2. `ouroboros-pre-idea-analysis` — wins if the request is idea-adjacent (mentions idea/feasibility/suitability/screening); it then sub-commissions the others as needed.
+3. `ouroboros-quality-auditor` — wins over profiler/cleaning when the user explicitly asks about errors/dirt/defects/trust.
+4. `ouroboros-cleaning-planner` → `ouroboros-format-normalizer` → `ouroboros-conversion-architect` — execute in this fixed order when a chain is requested; never skip ahead.
+5. `ouroboros-data-profiler` — default fallback when no higher-priority signal exists.
+
+Never run two specialist skills in parallel on the same output file; serialize them and pass the prior skill's artifact as input.
+
+## Skill Exit Conditions
+
+A skill is "done" and may hand off only when:
+- its declared `Output Shape` fields are all populated, AND
+- `recommended next skill` is set (or explicitly `none`), AND
+- any open `unknown` meta-attribute field is either resolved or explicitly bounded with a stated prerequisite.
 
 ## Idea Boundary
 
